@@ -75,7 +75,6 @@ main{max-width:680px;margin:0 auto;padding:24px max(4vw,16px) calc(56px + env(sa
       <div class="f wide"><span>喜歡的香調（可複選）</span><div class="fams" id="fam"></div></div>
       <label class="f wide"><span>喜歡的味道</span><textarea name="likesText" rows="3" maxlength="600" placeholder="例如：雨後的森林、剛洗好的白襯衫、某款喜歡的香水"></textarea></label>
       <label class="f wide"><span>不喜歡的味道／過敏</span><textarea name="dislikes" rows="2" maxlength="500"></textarea></label>
-      <label class="f"><span>希望完成日</span><input name="due" type="date"></label>
       <label class="f wide"><span>備註</span><textarea name="notes" rows="3" maxlength="1000"></textarea></label>
       <label class="hp" aria-hidden="true">網站<input name="website" tabindex="-1" autocomplete="off"></label>
     </div>
@@ -97,13 +96,12 @@ import {getFirestore,collection,addDoc,doc,getDoc} from 'https://www.gstatic.com
 import {firebaseConfig} from './firebase-config.js';
 {
 const $=s=>document.querySelector(s);
-const DEFAULT_CAT=[['花香調',['橙花','玫瑰','茶玫瑰','芍藥','風信子','薰衣草']],['果香調',['水蜜桃','梨子','黑莓','漿果','佛手柑']],['木質調',['沉香','愈創木','雪松','白木','岩蘭草']],['茶香調',['伯爵茶','白茶','烏龍茶']],['草本與綠意調',['羅勒','薄荷葉','艾草','幸運草','番茄藤','乾草']],['辛香調',['粉紅胡椒','丁香']],['麝香與琥珀調',['白麝香','白琥珀','龍涎香','羊絨香']],['水生與特殊氣息',['海洋植物']]];
+const DEFAULT_CAT=[['花香調',['橙花','玫瑰','茶玫瑰','芍藥','風信子','薰衣草']],['果香調',['水蜜桃','梨子','黑莓','漿果','佛手柑']],['木質調',['沉香','愈創木','雪松','白木','岩蘭草']],['茶香調',['伯爵茶','白茶','烏龍茶']],['草本調',['羅勒','薄荷葉','艾草','幸運草','番茄藤','乾草']],['辛香調',['粉紅胡椒','丁香']],['麝香調',['白麝香','白琥珀','龍涎香','羊絨香']],['海洋調',['海洋植物']]];
 const escH=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function drawCat(cat){const on=new Set([...document.querySelectorAll('#fam input:checked')].map(i=>i.value));
   $('#fam').innerHTML=cat.map(([g,items])=>`<label class="fam"><input type="checkbox" name="fam" value="${escH(g)}"${on.has(g)?' checked':''}><span><b>${escH(g)}</b><small>${items.map(escH).join('、')}</small></span></label>`).join('')}
 drawCat(DEFAULT_CAT);
 const pad=n=>String(n).padStart(2,'0');const d=new Date();const today=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-$('#of [name=due]').min=today;
 const READY=firebaseConfig&&firebaseConfig.apiKey&&!/YOUR|貼上/.test(firebaseConfig.apiKey);
 const db=READY?getFirestore(initializeApp(firebaseConfig)):null;
 
@@ -121,7 +119,7 @@ $('#of').addEventListener('submit',async e=>{e.preventDefault();const fd=new For
   const fam=fd.getAll('fam').join('、'),txt=g('likesText');
   const order={customer:g('customer'),channel:g('channel'),contact:g('contact'),product:g('product'),
     volume:String(parseInt(g('volume'))||''),kind:g('kind'),likes:[fam,txt].filter(Boolean).join('；'),dislikes:g('dislikes'),
-    due:g('due'),notes:g('notes')+(g('volume').startsWith('其他')?'（容量：其他）':''),
+   notes:g('notes')+(g('volume').startsWith('其他')?'（容量：其他）':''),
     status:'詢問中',source:'web',created:today,stamp:new Date().toISOString()};
   const b=$('#send');b.disabled=true;b.textContent='送出中…';
   try{await addDoc(collection(db,'orders'),order);showDone()}

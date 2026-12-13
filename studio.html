@@ -214,7 +214,8 @@ const md=s=>{const d=pd(s);return d?(d.getMonth()+1)+'/'+d.getDate():''};
 const byName=(a,b)=>String(a.name||'').localeCompare(String(b.name||''),'zh-Hant');
 
 const TIERS=['前調','中調','後調'];
-const FAMS=['花香調','果香調','木質調','茶香調','草本與綠意調','辛香調','麝香與琥珀調','水生與特殊氣息'];
+const FAMS=['花香調','果香調','木質調','茶香調','草本調','辛香調','麝香調','海洋調'];
+const FAM_RENAME={'草本與綠意調':'草本調','麝香與琥珀調':'麝香調','水生與特殊氣息':'海洋調'};
 const famI=f=>{const i=FAMS.indexOf(f);return i<0?99:i};
 const KINDS={'古龍水 EDC':4,'淡香水 EDT':10,'淡香精 EDP':18,'香精 Parfum':25,'滾珠精油':5,'擴香':20,'固體香膏':15};
 const FST=['浸泡熟成中','待試香','微調中','完成'];
@@ -242,7 +243,7 @@ function gate(state,msg){const g=$('#gate');g.hidden=!state;if(!state)return;
   $('#gateMsg').textContent=msg||'';$('#gLogin').hidden=state!=='login';$('#gLogout').hidden=state!=='denied'}
 const loaded={};
 function startSync(){stopSync();for(const k in S){S[k]=[];loaded[k]=false;unsubs.push(onSnapshot(collection(fs,k),{includeMetadataChanges:true},snap=>{
-    S[k]=snap.docs.map(x=>({...x.data(),id:x.id}));setSync(snap.metadata.fromCache?'離線中':'已同步',snap.metadata.fromCache);if(!snap.metadata.fromCache){loaded[k]=true;if(k==='materials'||k==='settings')pubCatalog()}render()},
+    S[k]=snap.docs.map(x=>({...x.data(),id:x.id}));setSync(snap.metadata.fromCache?'離線中':'已同步',snap.metadata.fromCache);if(!snap.metadata.fromCache){loaded[k]=true;if(k==='materials')for(const m of S.materials)if(FAM_RENAME[m.family])put('materials',{...m,family:FAM_RENAME[m.family]});if(k==='materials'||k==='settings')pubCatalog()}render()},
     err=>{if(err.code==='permission-denied'){stopSync();gate('denied','這個 Google 帳號（'+(auth.currentUser?.email||'')+'）沒有工作室的權限。請換成被加入的帳號登入。')}else setSync('讀取失敗',1)}))}}
 function stopSync(){unsubs.forEach(u=>u());unsubs=[]}
 let provider;
@@ -259,10 +260,10 @@ const YJ={'花香調':[['橙花','前調'],['玫瑰','中調'],['茶玫瑰','中
   '果香調':[['水蜜桃','前調'],['梨子','前調'],['黑莓','前調'],['漿果','前調'],['佛手柑','前調']],
   '木質調':[['沉香','後調'],['愈創木','後調'],['雪松','後調'],['白木','後調'],['岩蘭草','後調']],
   '茶香調':[['伯爵茶','中調'],['白茶','中調'],['烏龍茶','中調']],
-  '草本與綠意調':[['羅勒','前調'],['薄荷葉','前調'],['艾草','中調'],['幸運草','中調'],['番茄藤','前調'],['乾草','中調']],
+  '草本調':[['羅勒','前調'],['薄荷葉','前調'],['艾草','中調'],['幸運草','中調'],['番茄藤','前調'],['乾草','中調']],
   '辛香調':[['粉紅胡椒','前調'],['丁香','中調']],
-  '麝香與琥珀調':[['白麝香','後調'],['白琥珀','後調'],['龍涎香','後調'],['羊絨香','後調']],
-  '水生與特殊氣息':[['海洋植物','前調']]};
+  '麝香調':[['白麝香','後調'],['白琥珀','後調'],['龍涎香','後調'],['羊絨香','後調']],
+  '海洋調':[['海洋植物','前調']]};
 async function seedMaterials(){let n=0;const have=new Set(S.materials.map(m=>String(m.name).trim()));
   for(const fam of FAMS)for(const [name,tier] of YJ[fam]){if(have.has(name))continue;await put('materials',{id:uid(),name,tier,family:fam,desc:'',stock:'',cost:'',supplier:'',show:'1'});n++}
   toast(n?`已加入 ${n} 種雲境香材`:'雲境香材清單都已經在香材庫裡了')}
