@@ -35,13 +35,14 @@ input,select,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;b
 .hero .in{max-width:680px;margin:0 auto}.hero .logo{width:min(380px,78vw);height:auto;display:block;margin:0 auto}
 .hero p{margin:18px auto 0;max-width:30em;color:var(--mute)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.ig{margin-top:16px;color:var(--plum2);border-color:var(--plum2);background:transparent}
+.socials{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+.ig{color:var(--plum2);border-color:var(--plum2);background:transparent}
 </style>
 <header class="hero"><div class="in">
   <h1 class="sr" id="shop">雲境香氛研究室</h1>
   <picture><source srcset="logo-stack-light.png" media="(prefers-color-scheme: dark)"><img src="logo-stack.png" alt="雲境香氛研究室 Yunjing Fragrance Lab" class="logo"></picture>
   <p>香水委託單｜告訴我你喜歡的味道，我為你調一支只屬於你的香。</p>
-  <a class="btn ig" href="https://www.instagram.com/yunjing_0714/" target="_blank" rel="noopener">Instagram @yunjing_0714</a>
+  <div class="socials"><a class="btn ig" href="https://www.instagram.com/yunjing_0714/" target="_blank" rel="noopener">Instagram @yunjing_0714</a><a class="btn ig" href="https://line.me/R/ti/p/@258tkrfz" target="_blank" rel="noopener">LINE 官方帳號 @258tkrfz</a></div>
 </div></header>
 
 <style>
@@ -67,11 +68,10 @@ main{max-width:680px;margin:0 auto;padding:24px max(4vw,16px) calc(56px + env(sa
   <form id="of" novalidate>
     <div class="grid">
       <label class="f"><span>稱呼 <span class="req">*</span></span><input name="customer" maxlength="50" autocomplete="name"></label>
-      <label class="f"><span>聯絡平台</span><select name="channel"><option>Instagram</option><option>LINE</option><option>Facebook</option><option>其他</option></select></label>
+      <label class="f"><span>聯絡平台</span><select name="channel"><option>Instagram</option><option>LINE</option></select></label>
       <label class="f wide"><span>聯絡帳號 <span class="req">*</span></span><input name="contact" maxlength="100" placeholder="IG 帳號或 LINE ID"></label>
       <label class="f"><span>品項</span><select name="product"><option>織物香氛</option></select></label>
       <label class="f"><span>容量</span><select name="volume"><option>15ml</option><option selected>30ml</option><option>50ml</option></select></label>
-      <label class="f wide"><span>濃度</span><select name="kind"><option>還不確定，請推薦</option><option>淡香水 EDT（清淡，約 3–4 小時）</option><option>淡香精 EDP（適中，約 5–6 小時）</option><option>香精 Parfum（濃郁持久）</option></select></label>
       <div class="f wide"><span>喜歡的香調（可複選）</span><div class="fams" id="fam"></div></div>
       <label class="f wide"><span>喜歡的味道</span><textarea name="likesText" rows="3" maxlength="600" placeholder="例如：雨後的森林、剛洗好的白襯衫、某款喜歡的香水"></textarea></label>
       <label class="f wide"><span>不喜歡的味道／過敏</span><textarea name="dislikes" rows="2" maxlength="500"></textarea></label>
@@ -85,8 +85,8 @@ main{max-width:680px;margin:0 auto;padding:24px max(4vw,16px) calc(56px + env(sa
 
   <div class="done" id="done" hidden>
     <h2>收到你的委託了！</h2>
-    <p id="doneMsg">我會盡快透過你留下的聯絡方式回覆你。也歡迎直接私訊 Instagram 跟我聊聊你想要的味道。</p>
-    <p><a class="btn pri" href="https://www.instagram.com/yunjing_0714/" target="_blank" rel="noopener">打開 Instagram</a></p>
+    <p id="doneMsg">我會盡快透過你留下的聯絡方式回覆你。也歡迎直接私訊 Instagram 或 LINE 官方帳號 @258tkrfz，跟我聊聊你想要的味道。</p>
+    <p class="socials"><a class="btn pri" href="https://www.instagram.com/yunjing_0714/" target="_blank" rel="noopener">打開 Instagram</a><a class="btn pri" href="https://line.me/R/ti/p/@258tkrfz" target="_blank" rel="noopener">加 LINE 官方帳號</a></p>
   </div>
 </main>
 
@@ -115,15 +115,15 @@ $('#of').addEventListener('submit',async e=>{e.preventDefault();const fd=new For
   $('#err').textContent='';
   if(!g('customer')||!g('contact')){$('#err').textContent='請填寫稱呼與聯絡帳號';return}
   if(g('website')){showDone();return}
-  if(!db){$('#err').textContent='委託單暫時無法送出，請直接私訊 Instagram @yunjing_0714';return}
+  if(!db){$('#err').textContent='委託單暫時無法送出，請直接私訊 Instagram @yunjing_0714 或 LINE @258tkrfz';return}
   const fam=fd.getAll('fam').join('、'),txt=g('likesText');
   const order={customer:g('customer'),channel:g('channel'),contact:g('contact'),product:g('product'),
-    volume:String(parseInt(g('volume'))||''),kind:g('kind'),likes:[fam,txt].filter(Boolean).join('；'),dislikes:g('dislikes'),
+    volume:String(parseInt(g('volume'))||''),likes:[fam,txt].filter(Boolean).join('；'),dislikes:g('dislikes'),
    notes:g('notes')+(g('volume').startsWith('其他')?'（容量：其他）':''),
     status:'詢問中',source:'web',created:today,stamp:new Date().toISOString()};
   const b=$('#send');b.disabled=true;b.textContent='送出中…';
   try{await addDoc(collection(db,'orders'),order);showDone()}
-  catch(err){$('#err').textContent='送出失敗，請稍後再試，或直接私訊 Instagram @yunjing_0714';b.disabled=false;b.textContent='送出委託'}});
+  catch(err){$('#err').textContent='送出失敗，請稍後再試，或直接私訊 Instagram @yunjing_0714 或 LINE @258tkrfz';b.disabled=false;b.textContent='送出委託'}});
 function showDone(){$('#of').hidden=true;$('#done').hidden=false;$('#done').scrollIntoView({behavior:'smooth',block:'start'})}
 }
 </script>
