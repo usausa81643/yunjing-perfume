@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>雲境香氛研究室｜香水委託單</title>
-<meta name="description" content="雲境香氛研究室：告訴我你喜歡的味道，為你調一支只屬於你的香水。線上填寫香水委託單。">
-<meta property="og:title" content="雲境香氛研究室｜香水委託單">
+<title>雲境香氛研究室｜香氛委託單</title>
+<meta name="description" content="雲境香氛研究室：告訴我你喜歡的味道，為你調一支只屬於你的香。線上填寫香氛委託單。">
+<meta property="og:title" content="雲境香氛研究室｜香氛委託單">
 <meta property="og:description" content="告訴我你喜歡的味道，為你調一支只屬於你的香。">
 <meta name="theme-color" content="#f7f5f1" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1c1618" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="favicon.png">
@@ -41,7 +41,7 @@ input,select,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;b
 <header class="hero"><div class="in">
   <h1 class="sr" id="shop">雲境香氛研究室</h1>
   <picture><source srcset="logo-stack-light.png" media="(prefers-color-scheme: dark)"><img src="logo-stack.png" alt="雲境香氛研究室 Yunjing Fragrance Lab" class="logo"></picture>
-  <p>香水委託單｜告訴我你喜歡的味道，我為你調一支只屬於你的香。</p>
+  <p>香氛委託單｜告訴我你喜歡的味道，我為你調一支只屬於你的香。</p>
   <div class="socials"><a class="btn ig" href="https://www.instagram.com/yunjing_0714/" target="_blank" rel="noopener">Instagram @yunjing_0714</a><a class="btn ig" href="https://line.me/R/ti/p/@258tkrfz" target="_blank" rel="noopener">LINE 官方帳號 @258tkrfz</a></div>
 </div></header>
 
@@ -63,7 +63,7 @@ main{max-width:680px;margin:0 auto;padding:24px max(4vw,16px) calc(56px + env(sa
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 </style>
 <main>
-  <div id="gform" hidden><h2>填寫香水委託單</h2><p>按下面的按鈕打開委託表單，填完送出就完成了。</p><a class="btn pri" id="gformLink" href="#" target="_blank" rel="noopener">開始填寫委託單</a></div>
+  <div id="gform" hidden><h2>填寫香氛委託單</h2><p>按下面的按鈕打開委託表單，填完送出就完成了。</p><a class="btn pri" id="gformLink" href="#" target="_blank" rel="noopener">開始填寫委託單</a></div>
 
   <form id="of" novalidate>
     <div class="grid">
@@ -73,8 +73,6 @@ main{max-width:680px;margin:0 auto;padding:24px max(4vw,16px) calc(56px + env(sa
       <label class="f"><span>品項</span><select name="product"><option>織物香氛</option></select></label>
       <label class="f"><span>容量</span><select name="volume"><option>15ml</option><option selected>30ml</option><option>50ml</option></select></label>
       <div class="f wide"><span>喜歡的香調（可複選）</span><div class="fams" id="fam"></div></div>
-      <label class="f wide"><span>喜歡的味道</span><textarea name="likesText" rows="3" maxlength="600" placeholder="例如：雨後的森林、剛洗好的白襯衫、某款喜歡的香水"></textarea></label>
-      <label class="f wide"><span>不喜歡的味道／過敏</span><textarea name="dislikes" rows="2" maxlength="500"></textarea></label>
       <label class="f wide"><span>備註</span><textarea name="notes" rows="3" maxlength="1000"></textarea></label>
       <label class="hp" aria-hidden="true">網站<input name="website" tabindex="-1" autocomplete="off"></label>
     </div>
@@ -106,7 +104,7 @@ const READY=firebaseConfig&&firebaseConfig.apiKey&&!/YOUR|貼上/.test(firebaseC
 const db=READY?getFirestore(initializeApp(firebaseConfig)):null;
 
 if(db)getDoc(doc(db,'settings','main')).then(snap=>{if(!snap.exists())return;const s=snap.data();
-  if(s.shop){$('#shop').textContent=s.shop;document.title=s.shop+'｜香水委託單'}
+  if(s.shop){$('#shop').textContent=s.shop;document.title=s.shop+'｜香氛委託單'}
   if(s.contact&&!/複製/.test(s.contact))$('#doneMsg').textContent=s.contact;
   try{const c=JSON.parse(s.catalog||'null');if(Array.isArray(c)&&c.length)drawCat(c)}catch(e){}
   const u=String(s.formUrl||'').trim();if(/^https:\/\//.test(u)){$('#gformLink').href=u;$('#gform').hidden=false;$('#of').hidden=true}}).catch(()=>{});
@@ -116,9 +114,9 @@ $('#of').addEventListener('submit',async e=>{e.preventDefault();const fd=new For
   if(!g('customer')||!g('contact')){$('#err').textContent='請填寫稱呼與聯絡帳號';return}
   if(g('website')){showDone();return}
   if(!db){$('#err').textContent='委託單暫時無法送出，請直接私訊 Instagram @yunjing_0714 或 LINE @258tkrfz';return}
-  const fam=fd.getAll('fam').join('、'),txt=g('likesText');
+  const fam=fd.getAll('fam').join('、');
   const order={customer:g('customer'),channel:g('channel'),contact:g('contact'),product:g('product'),
-    volume:String(parseInt(g('volume'))||''),likes:[fam,txt].filter(Boolean).join('；'),dislikes:g('dislikes'),
+    volume:String(parseInt(g('volume'))||''),likes:fam,
    notes:g('notes')+(g('volume').startsWith('其他')?'（容量：其他）':''),
     status:'詢問中',source:'web',created:today,stamp:new Date().toISOString()};
   const b=$('#send');b.disabled=true;b.textContent='送出中…';
