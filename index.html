@@ -50,6 +50,7 @@ main{max-width:680px;margin:0 auto;padding:24px max(4vw,16px) calc(56px + env(sa
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px}
 .f{display:flex;flex-direction:column;gap:4px}.f>span{font-size:14px;font-weight:500}.wide{grid-column:1/-1}
 .req{color:var(--warn)}
+.incl{background:var(--mist);border-radius:14px;padding:14px 18px}.incl b{font-weight:700}.incl ul{margin:6px 0 0;padding-left:1.3em}.incl li{margin:2px 0}
 .fams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:8px}
 .fam{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);cursor:pointer}
 .fam:has(input:checked){border-color:var(--plum2);background:var(--mist)}
@@ -72,7 +73,8 @@ main{max-width:680px;margin:0 auto;padding:24px max(4vw,16px) calc(56px + env(sa
       <label class="f wide"><span>聯絡帳號 <span class="req">*</span></span><input name="contact" maxlength="100" placeholder="IG 帳號或 LINE ID"></label>
       <label class="f"><span>品項</span><select name="product"><option>織物香氛</option></select></label>
       <label class="f"><span>容量</span><select name="volume"><option>15ml</option><option selected>30ml</option><option>50ml</option></select></label>
-      <div class="f wide"><span>喜歡的香調（可複選）</span><div class="fams" id="fam"></div></div>
+      <div class="f wide incl"><b>訂製內容包含</b><ul><li>專屬香氣調製</li><li>使用小卡</li><li>基本包裝</li></ul></div>
+      <div class="f wide" role="radiogroup" aria-labelledby="famLbl"><span id="famLbl">喜歡的香調 <span class="req">*</span></span><div class="fams" id="fam"></div></div>
       <label class="f wide"><span>備註</span><textarea name="notes" rows="3" maxlength="1000"></textarea></label>
       <label class="hp" aria-hidden="true">網站<input name="website" tabindex="-1" autocomplete="off"></label>
     </div>
@@ -94,10 +96,10 @@ import {getFirestore,collection,addDoc,doc,getDoc} from 'https://www.gstatic.com
 import {firebaseConfig} from './firebase-config.js';
 {
 const $=s=>document.querySelector(s);
-const DEFAULT_CAT=[['花香調',['橙花','玫瑰','茶玫瑰','芍藥','風信子','薰衣草']],['果香調',['水蜜桃','梨子','黑莓','漿果','佛手柑']],['木質調',['沉香','愈創木','雪松','白木','岩蘭草']],['茶香調',['伯爵茶','白茶','烏龍茶']],['草本調',['羅勒','薄荷葉','艾草','幸運草','番茄藤','乾草']],['辛香調',['粉紅胡椒','丁香']],['麝香調',['白麝香','白琥珀','龍涎香','羊絨香']],['海洋調',['海洋植物']]];
+const DEFAULT_CAT=[['花香調',['玫瑰']],['果香調',['水蜜桃']],['木質調',['雪松']],['茶香調',['伯爵茶']],['草本調',['薄荷葉']],['辛香調',['粉紅胡椒']],['麝香調',['白麝香']],['海洋調',['海洋植物']]];
 const escH=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function drawCat(cat){const on=new Set([...document.querySelectorAll('#fam input:checked')].map(i=>i.value));
-  $('#fam').innerHTML=cat.map(([g,items])=>`<label class="fam"><input type="checkbox" name="fam" value="${escH(g)}"${on.has(g)?' checked':''}><span><b>${escH(g)}</b><small>${items.map(escH).join('、')}</small></span></label>`).join('')}
+  $('#fam').innerHTML=cat.map(([g,items])=>`<label class="fam"><input type="radio" name="fam" value="${escH(g)}"${on.has(g)?' checked':''}><span><b>${escH(g)}</b><small>代表香材：${items.slice(0,1).map(escH).join('')}</small></span></label>`).join('')}
 drawCat(DEFAULT_CAT);
 const pad=n=>String(n).padStart(2,'0');const d=new Date();const today=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const READY=firebaseConfig&&firebaseConfig.apiKey&&!/YOUR|貼上/.test(firebaseConfig.apiKey);
@@ -112,6 +114,7 @@ if(db)getDoc(doc(db,'settings','main')).then(snap=>{if(!snap.exists())return;con
 $('#of').addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(e.target),g=k=>(fd.get(k)||'').toString().trim();
   $('#err').textContent='';
   if(!g('customer')||!g('contact')){$('#err').textContent='請填寫稱呼與聯絡帳號';return}
+  if(!fd.get('fam')){$('#err').textContent='請選擇一種喜歡的香調';$('#fam').scrollIntoView({behavior:'smooth',block:'center'});return}
   if(g('website')){showDone();return}
   if(!db){$('#err').textContent='委託單暫時無法送出，請直接私訊 Instagram @yunjing_0714 或 LINE @258tkrfz';return}
   const fam=fd.getAll('fam').join('、');
