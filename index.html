@@ -49,6 +49,7 @@ main{max-width:680px;margin:0 auto;padding:24px max(4vw,16px) calc(56px + env(sa
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px}
 .f{display:flex;flex-direction:column;gap:4px}.f>span{font-size:14px;font-weight:500}.wide{grid-column:1/-1}
 .req{color:var(--warn)}
+.grp{margin:6px 0 12px}.grp b{display:block;font-size:13px;color:var(--mute);font-weight:500;margin-bottom:6px}
 .checks{display:flex;flex-wrap:wrap;gap:6px}.checks label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:var(--card);font-size:15px;cursor:pointer}
 .checks input{width:18px;height:18px;margin:0;accent-color:var(--plum2)}
 .note{font-size:14px;color:var(--mute)}
@@ -67,11 +68,9 @@ main{max-width:680px;margin:0 auto;padding:24px max(4vw,16px) calc(56px + env(sa
       <label class="f"><span>品項</span><select name="product"><option>香水</option><option>滾珠精油</option><option>擴香</option><option>固體香膏</option><option>其他</option></select></label>
       <label class="f"><span>容量</span><select name="volume"><option>10ml</option><option selected>30ml</option><option>50ml</option><option>其他（備註說明）</option></select></label>
       <label class="f wide"><span>濃度</span><select name="kind"><option>還不確定，請推薦</option><option>淡香水 EDT（清淡，約 3–4 小時）</option><option>淡香精 EDP（適中，約 5–6 小時）</option><option>香精 Parfum（濃郁持久）</option></select></label>
-      <div class="f wide"><span>喜歡的香調（可複選）</span><div class="checks" id="fam"></div></div>
+      <div class="f wide"><span>喜歡的香材（可複選）</span><div id="fam"></div></div>
       <label class="f wide"><span>喜歡的味道</span><textarea name="likesText" rows="3" maxlength="600" placeholder="例如：雨後的森林、剛洗好的白襯衫、某款喜歡的香水"></textarea></label>
       <label class="f wide"><span>不喜歡的味道／過敏</span><textarea name="dislikes" rows="2" maxlength="500"></textarea></label>
-      <label class="f"><span>使用場合</span><input name="occasion" maxlength="100" placeholder="上班、約會、送禮…"></label>
-      <label class="f"><span>預算</span><input name="budget" maxlength="50" placeholder="例如 NT$1,500"></label>
       <label class="f"><span>希望完成日</span><input name="due" type="date"></label>
       <label class="f wide"><span>備註</span><textarea name="notes" rows="3" maxlength="1000"></textarea></label>
       <label class="hp" aria-hidden="true">網站<input name="website" tabindex="-1" autocomplete="off"></label>
@@ -94,8 +93,11 @@ import {getFirestore,collection,addDoc,doc,getDoc} from 'https://www.gstatic.com
 import {firebaseConfig} from './firebase-config.js';
 {
 const $=s=>document.querySelector(s);
-const FAMS=['柑橘','花香','果香','草本','清新綠意','木質','辛香／東方','樹脂','麝香','美食調','海洋','皮革／煙燻'];
-$('#fam').innerHTML=FAMS.map(f=>`<label><input type="checkbox" name="fam" value="${f}">${f}</label>`).join('');
+const DEFAULT_CAT=[['花香調',['橙花','玫瑰','茶玫瑰','芍藥','風信子','薰衣草']],['果香調',['水蜜桃','梨子','黑莓','漿果','佛手柑']],['木質調',['沉香','愈創木','雪松','白木','岩蘭草']],['茶香調',['伯爵茶','白茶','烏龍茶']],['草本與綠意調',['羅勒','薄荷葉','艾草','幸運草','番茄藤','乾草']],['辛香調',['粉紅胡椒','丁香']],['麝香與琥珀調',['白麝香','白琥珀','龍涎香','羊絨香']],['水生與特殊氣息',['海洋植物']]];
+const escH=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function drawCat(cat){const on=new Set([...document.querySelectorAll('#fam input:checked')].map(i=>i.value));
+  $('#fam').innerHTML=cat.map(([g,items])=>`<div class="grp"><b>${escH(g)}</b><div class="checks">${items.map(n=>`<label><input type="checkbox" name="fam" value="${escH(n)}"${on.has(n)?' checked':''}>${escH(n)}</label>`).join('')}</div></div>`).join('')}
+drawCat(DEFAULT_CAT);
 const pad=n=>String(n).padStart(2,'0');const d=new Date();const today=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 $('#of [name=due]').min=today;
 const READY=firebaseConfig&&firebaseConfig.apiKey&&!/YOUR|貼上/.test(firebaseConfig.apiKey);
@@ -104,6 +106,7 @@ const db=READY?getFirestore(initializeApp(firebaseConfig)):null;
 if(db)getDoc(doc(db,'settings','main')).then(snap=>{if(!snap.exists())return;const s=snap.data();
   if(s.shop){$('#shop').textContent=s.shop;document.title=s.shop+'｜香水委託單'}
   if(s.contact&&!/複製/.test(s.contact))$('#doneMsg').textContent=s.contact;
+  try{const c=JSON.parse(s.catalog||'null');if(Array.isArray(c)&&c.length)drawCat(c)}catch(e){}
   const u=String(s.formUrl||'').trim();if(/^https:\/\//.test(u)){$('#gformLink').href=u;$('#gform').hidden=false;$('#of').hidden=true}}).catch(()=>{});
 
 $('#of').addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(e.target),g=k=>(fd.get(k)||'').toString().trim();
@@ -114,7 +117,7 @@ $('#of').addEventListener('submit',async e=>{e.preventDefault();const fd=new For
   const fam=fd.getAll('fam').join('、'),txt=g('likesText');
   const order={customer:g('customer'),channel:g('channel'),contact:g('contact'),product:g('product'),
     volume:String(parseInt(g('volume'))||''),kind:g('kind'),likes:[fam,txt].filter(Boolean).join('；'),dislikes:g('dislikes'),
-    occasion:g('occasion'),budget:g('budget'),due:g('due'),notes:g('notes')+(g('volume').startsWith('其他')?'（容量：其他）':''),
+    due:g('due'),notes:g('notes')+(g('volume').startsWith('其他')?'（容量：其他）':''),
     status:'詢問中',source:'web',created:today,stamp:new Date().toISOString()};
   const b=$('#send');b.disabled=true;b.textContent='送出中…';
   try{await addDoc(collection(db,'orders'),order);showDone()}
