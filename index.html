@@ -7,16 +7,17 @@
 <meta name="description" content="雲境香氛研究室：告訴我你喜歡的味道，為你調一支只屬於你的香水。線上填寫香水委託單。">
 <meta property="og:title" content="雲境香氛研究室｜香水委託單">
 <meta property="og:description" content="告訴我你喜歡的味道，為你調一支只屬於你的香。">
-<meta name="theme-color" content="#5b2a55">
-<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#f7f5f1" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1c1618" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icon-180.png">
+<meta property="og:image" content="icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 溫柔、精緻　IDEA: 一張手寫的訂香卡　PICTURE: 梅紫頁首＋一欄填單
    COLOUR+TYPE: 深梅紫、霧紫、琥珀；Noto Serif TC＋Noto Sans TC　LAYOUT: 單欄 680px */
-:root{color-scheme:light dark;--bg:#fbf7f4;--card:#fff;--ink:#2a1a28;--mute:#77637a;--plum:#5b2a55;--plum2:#5b2a55;--onplum:#fff;--mist:#f2e8f1;--line:#e4d6e1;--gold:#b8740f;--warn:#b3412f}
-@media (prefers-color-scheme:dark){:root{--bg:#191118;--card:#231923;--ink:#f3e9ef;--mute:#b9a5b6;--plum:#3b1c38;--plum2:#e4b6db;--onplum:#2a1028;--mist:#2b1e2a;--line:#402e3e;--gold:#f0b45a;--warn:#f08a76}}
+:root{color-scheme:light dark;--bg:#f7f5f1;--card:#fffdf9;--ink:#3b2b2c;--mute:#87716f;--plum:#efe5e1;--plum2:#a5585c;--onplum:#fff;--mist:#f1e7e4;--line:#e6d8d4;--gold:#b0700f;--top:#f0c75e;--mid:#e09aa6;--base:#9a6a55;--ok:#2f7442;--warn:#b3412f}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1618;--card:#261e20;--ink:#f3e7e5;--mute:#bba6a4;--plum:#2a2023;--plum2:#e3a6a9;--onplum:#2a1517;--mist:#2d2224;--line:#43332f;--gold:#f0b45a;--top:#d9a93a;--mid:#c27688;--base:#a8735b;--ok:#7fc493;--warn:#f08a76}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.15;text-wrap:balance;margin:0}
@@ -30,12 +31,15 @@ input,select,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;b
 <body>
 
 <style>
-.hero{background:var(--plum);color:#fbeef7;padding:calc(clamp(32px,6vw,64px) + env(safe-area-inset-top)) max(5vw,16px) 44px}
-.hero .in{max-width:680px;margin:0 auto}.hero h1{font-size:clamp(32px,6vw,48px)}.hero p{opacity:.88;margin:12px 0 0;max-width:34em}
-.ig{margin-top:18px;color:#fbeef7;border-color:rgb(255 255 255/.4);background:transparent}
+.hero{background:var(--plum);padding:calc(clamp(28px,5vw,56px) + env(safe-area-inset-top)) max(5vw,16px) clamp(28px,4vw,44px);text-align:center}
+.hero .in{max-width:680px;margin:0 auto}.hero .logo{width:min(380px,78vw);height:auto;display:block;margin:0 auto}
+.hero p{margin:18px auto 0;max-width:30em;color:var(--mute)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ig{margin-top:16px;color:var(--plum2);border-color:var(--plum2);background:transparent}
 </style>
 <header class="hero"><div class="in">
-  <h1 id="shop">雲境香氛研究室</h1>
+  <h1 class="sr" id="shop">雲境香氛研究室</h1>
+  <picture><source srcset="logo-stack-light.png" media="(prefers-color-scheme: dark)"><img src="logo-stack.png" alt="雲境香氛研究室 Yunjing Fragrance Lab" class="logo"></picture>
   <p>香水委託單｜告訴我你喜歡的味道，我為你調一支只屬於你的香。</p>
   <a class="btn ig" href="https://www.instagram.com/yunjing_0714/" target="_blank" rel="noopener">Instagram @yunjing_0714</a>
 </div></header>
