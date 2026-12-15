@@ -67,15 +67,17 @@ main{max-width:680px;margin:0 auto;padding:28px max(4vw,16px) calc(56px + env(sa
 .sv .ic{width:56px;height:56px;border-radius:50%;background:var(--mist);display:grid;place-items:center;color:var(--rose)}.sv .ic svg{width:28px;height:28px}
 .sv h3{font-size:19px}.sv p{margin:4px 0 0;font-size:14px;color:var(--mute);line-height:1.55}
 .sv .go{color:var(--rose);font-size:22px}
+.from{display:block;margin-top:6px;font-size:14px;font-weight:700;color:var(--rose)}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:14px;margin-top:6px}.total b{font-family:"Noto Serif TC",serif;font-size:26px;color:var(--rose)}
 </style>
 <main>
   <section class="pick" id="pick">
     <h2>請選擇委託類型</h2>
     <p>選好類型後，再填寫委託內容。</p>
     <div class="svc">
-      <button class="sv" data-svc="single"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3 4 6 7.2 6 10.5A6 6 0 0 1 6 13.5C6 10.2 9 7 12 3z"/></svg></span><span><h3>單人客製化香氛</h3><p>依照你喜歡的香調，調一支只屬於你的香氛。</p></span><span class="go" aria-hidden="true">→</span></button>
-      <button class="sv" data-svc="anime"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.4 5.6L20 9.3l-4.3 3.9 1.3 5.8L12 16l-5 3 1.3-5.8L4 9.3l5.6-.7z"/></svg></span><span><h3>動漫角色定製香氛</h3><p>將喜愛的角色形象與個性，轉化成專屬於你的氣味。</p></span><span class="go" aria-hidden="true">→</span></button>
-      <button class="sv" data-svc="cloud"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.1 9.1 4.5 4.5 0 0 0 7 18z"/><circle cx="10" cy="14" r=".6" fill="currentColor"/><circle cx="14" cy="14" r=".6" fill="currentColor"/></svg></span><span><h3>雲朵獨家製作香氛</h3><p>雲境的獨家原創香氛，由我依靈感所調製</p></span><span class="go" aria-hidden="true">→</span></button>
+      <button class="sv" data-svc="single"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3 4 6 7.2 6 10.5A6 6 0 0 1 6 13.5C6 10.2 9 7 12 3z"/></svg></span><span><h3>單人客製化香氛</h3><p>依照你喜歡的香調，調一支只屬於你的香氛。<span class="from">NT$550 起</span></p></span><span class="go" aria-hidden="true">→</span></button>
+      <button class="sv" data-svc="anime"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.4 5.6L20 9.3l-4.3 3.9 1.3 5.8L12 16l-5 3 1.3-5.8L4 9.3l5.6-.7z"/></svg></span><span><h3>動漫角色定製香氛</h3><p>將喜愛的角色形象與個性，轉化成專屬於你的氣味。<span class="from">NT$500 起</span></p></span><span class="go" aria-hidden="true">→</span></button>
+      <button class="sv" data-svc="cloud"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.1 9.1 4.5 4.5 0 0 0 7 18z"/><circle cx="10" cy="14" r=".6" fill="currentColor"/><circle cx="14" cy="14" r=".6" fill="currentColor"/></svg></span><span><h3>雲朵獨家製作香氛</h3><p>雲境的獨家原創香氛，由我依靈感所調製<span class="from">NT$450 起</span></p></span><span class="go" aria-hidden="true">→</span></button>
     </div>
   </section>
 
@@ -117,13 +119,14 @@ main{max-width:680px;margin:0 auto;padding:28px max(4vw,16px) calc(56px + env(sa
       <label class="f wide only-anime"><span>角色個性或形象 <span class="req">*</span></span><textarea name="persona" rows="3" maxlength="250" placeholder="例如：溫柔但堅強、總是穿著白色和服、給人清晨陽光的感覺"></textarea></label>
       <label class="f wide only-anime"><span>角色喜歡的顏色或食物 <span class="req">*</span></span><input name="likeit" maxlength="80" placeholder="例如：淡紫色、草莓大福"></label>
       <label class="f"><span>品項</span><select name="product"><option>織物香氛</option></select></label>
-      <label class="f"><span>容量</span><select name="volume"><option>15ml</option><option selected>30ml</option><option>50ml</option></select></label>
+      <label class="f"><span>容量</span><select name="volume"><option value="15ml">15ml</option><option value="30ml" selected>30ml</option><option value="50ml">50ml</option></select></label>
       <div class="f wide incl"><b>訂製內容包含</b><ul><li>專屬香氣調製</li><li>使用說明小卡</li><li>基本包裝</li></ul></div>
       <div class="f wide only-cloud" role="radiogroup" aria-labelledby="sceLbl"><span id="sceLbl">選擇香氛款式 <span class="req">*</span></span><div class="scents" id="scents"></div></div>
       <div class="f wide not-cloud" role="radiogroup" aria-labelledby="famLbl"><span id="famLbl">喜歡的香調 <span class="req only-single">*</span><span class="hint only-anime">（選填，沒選的話我會依角色形象調香）</span></span><div class="fams" id="fam"></div></div>
       <label class="f wide"><span>備註</span><textarea name="notes" rows="3" maxlength="900"></textarea></label>
       <label class="hp" aria-hidden="true">網站<input name="website" tabindex="-1" autocomplete="off"></label>
     </div>
+    <div class="total"><span>金額</span><b id="total"></b></div>
     <p class="note">送出後我會透過你留下的聯絡方式回覆你。</p>
     <p class="err" id="err" role="alert"></p>
     <button class="pri" id="send" style="width:100%">送出委託</button>
@@ -143,6 +146,8 @@ import {getFirestore,collection,addDoc,doc,getDoc} from 'https://www.gstatic.com
 import {firebaseConfig} from './firebase-config.js';
 {
 const $=s=>document.querySelector(s);
+const PRICE={single:{15:550,30:750,50:950},anime:{15:500,30:700,50:900},cloud:{15:450,30:650,50:850}};
+const nt=n=>'NT$'+Number(n).toLocaleString('zh-TW');
 const SVC={single:{t:'單人客製化香氛',d:'依照你喜歡的香調，調一支只屬於你的香氛。'},
   anime:{t:'動漫角色定製香氛',d:'將喜愛的角色形象與個性，轉化成專屬於你的氣味。'},
   cloud:{t:'雲朵獨家製作香氛',d:'雲境的獨家原創香氛，由我依靈感所調製'}};
@@ -178,7 +183,11 @@ function show(){const k=location.hash.slice(1);svc=SVC[k]?k:null;
     for(const el of document.querySelectorAll('.only-single'))el.hidden=svc!=='single';
     for(const el of document.querySelectorAll('.not-cloud'))el.hidden=svc==='cloud';
     for(const el of document.querySelectorAll('.only-cloud'))el.hidden=svc!=='cloud';
-    $('#of [name=notes]').maxLength=svc==='anime'?300:900;}}
+    $('#of [name=notes]').maxLength=svc==='anime'?300:900;
+    for(const o of $('#of [name=volume]').options){const ml=parseInt(o.value);o.textContent=`${ml}ml｜${nt(PRICE[svc][ml])}`}
+    paintTotal();}}
+function paintTotal(){if(!svc)return;$('#total').textContent=nt(PRICE[svc][parseInt($('#of [name=volume]').value)])}
+$('#of [name=volume]').addEventListener('change',paintTotal);
 addEventListener('hashchange',()=>{show();scrollTo({top:document.querySelector('main').offsetTop-8,behavior:'smooth'})});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-svc],[data-back]');if(!b)return;
   if(b.dataset.svc)location.hash=b.dataset.svc;else{const send=$('#send');send.disabled=false;send.textContent='送出委託';
