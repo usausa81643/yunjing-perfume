@@ -93,6 +93,8 @@ body[data-view=order] .studio{display:none}
 
 <style>
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.tools input{flex:1 1 220px;width:auto}.tools select{flex:0 1 180px;width:auto}
+.tools #ms{flex:0 1 240px}
+@media(max-width:600px){.tools select{flex:1 1 calc(50% - 4px)}.tools #ms{flex-basis:100%}}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
 .fcard{text-align:left;white-space:normal;border-radius:16px;padding:16px;min-height:0;display:block;width:100%}
 .fcard .row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
@@ -118,7 +120,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--mist)}
 </style>
 <section id="v-materials" class="view wrap" hidden>
   <div class="head"><h1>香材庫</h1><span class="mute small" id="mCount"></span><button data-act="seed">載入雲境香材清單</button><button data-act="bulkdesc">批次更新描述</button><button class="pri" data-new="materials">＋ 新香材</button></div>
-  <div class="tools"><input id="mq" type="search" placeholder="搜尋名稱、氣味、供應商"><select id="mt"><option value="">全部調性</option></select><select id="mf"><option value="">全部香調分類</option></select></div>
+  <div class="tools"><input id="mq" type="search" placeholder="搜尋名稱、氣味、供應商"><select id="mt"><option value="">全部調性</option></select><select id="mf"><option value="">全部香調分類</option></select><select id="ms" aria-label="供應商"><option value="">全部供應商</option></select></div>
   <table class="stack"><thead><tr><th>名稱</th><th>調性</th><th>香調分類</th><th>氣味描述</th><th class="n">庫存</th><th class="n">成本/ml</th><th>供應商</th></tr></thead><tbody id="mBody"></tbody></table>
 </section>
 
@@ -356,11 +358,15 @@ function editFormula(f){const isNew=!f;f=f||{id:uid(),name:'',kind:'淡香精 ED
 
 /* ---------- 香材庫 ---------- */
 $('#mt').innerHTML+=TIERS.map(s=>`<option>${s}</option>`).join('');$('#mf').innerHTML+=FAMS.map(s=>`<option>${s}</option>`).join('');
-function rMaterials(){const q=$('#mq').value.trim().toLowerCase(),t=$('#mt').value,fm=$('#mf').value;
-  const ms=S.materials.filter(m=>(!t||m.tier===t)&&(!fm||m.family===fm)&&(!q||[m.name,m.desc,m.supplier,m.family].join(' ').toLowerCase().includes(q))).sort((a,b)=>famI(a.family)-famI(b.family)||TIERS.indexOf(a.tier)-TIERS.indexOf(b.tier)||byName(a,b));
+function rMaterials(){const sups=[...new Set(S.materials.map(x=>String(x.supplier||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-Hant'));
+  {const el=$('#ms'),cur=el.value,cnt=v=>S.materials.filter(m=>v===' '?!String(m.supplier||'').trim():String(m.supplier||'').trim()===v).length;
+   el.innerHTML='<option value="">全部供應商</option>'+sups.map(v=>`<option value="${esc(v)}">${esc(v)}（${cnt(v)}）</option>`).join('')+`<option value=" ">未填供應商（${cnt(' ')}）</option>`;
+   el.value=[...el.options].some(o=>o.value===cur)?cur:''}
+  const q=$('#mq').value.trim().toLowerCase(),t=$('#mt').value,fm=$('#mf').value,sp=$('#ms').value;
+  const ms=S.materials.filter(m=>(!t||m.tier===t)&&(!fm||m.family===fm)&&(!sp||(sp===' '?!String(m.supplier||'').trim():String(m.supplier||'').trim()===sp))&&(!q||[m.name,m.desc,m.supplier,m.family].join(' ').toLowerCase().includes(q))).sort((a,b)=>famI(a.family)-famI(b.family)||TIERS.indexOf(a.tier)-TIERS.indexOf(b.tier)||byName(a,b));
   $('#mCount').textContent=`共 ${S.materials.length} 種`;
   $('#mBody').innerHTML=ms.map(m=>{const low=m.stock!==''&&m.stock!=null&&num(m.stock)<5;return `<tr class="click${low?' low':''}" data-edit="materials" data-id="${esc(m.id)}" tabindex="0"><td><b>${esc(m.name)}</b>${repOf(m.family)?.id===m.id?' <span class="tag gold">代表香材</span>':''}</td><td><span class="tag n-${esc(m.tier||'中調')}">${esc(m.tier||'')}</span></td><td>${esc(m.family||'')}</td><td>${esc(m.desc||'')}</td><td class="n">${m.stock===''||m.stock==null?'':fix(num(m.stock))+' ml'}</td><td class="n">${m.cost===''||m.cost==null?'':'NT$'+fix(num(m.cost),2)}</td><td>${esc(m.supplier||'')}</td></tr>`}).join('')||`<tr><td colspan="7" class="empty">${S.materials.length?'沒有符合的香材':'香材庫還是空的。按「＋ 新香材」加入第一支精油或原料，或按上方「載入雲境香材清單」'}</td></tr>`}
-['#mq','#mt','#mf'].forEach(s=>$(s).addEventListener('input',rMaterials));
+['#mq','#mt','#mf','#ms'].forEach(s=>$(s).addEventListener('input',rMaterials));
 function buyLogHTML(b){b=(b||[]).slice().reverse();if(!b.length)return '<li class="mute">還沒有進貨紀錄</li>';
   return b.slice(0,6).map(x=>`<li><b>${esc(md(x.date))}</b>　${money(x.price)} / ${esc(x.vol)}ml（${'NT$'+fix(num(x.price)/num(x.vol),2)}/ml）${x.supplier?' · '+esc(x.supplier):''}</li>`).join('')+(b.length>6?`<li class="mute">還有 ${b.length-6} 筆較早的紀錄</li>`:'')}
 function parseDesc(t){const out=[];let cur=null;
