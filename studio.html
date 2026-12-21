@@ -181,7 +181,10 @@ dialog::backdrop{background:rgb(25 8 22/.55)}
 .dfoot{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;position:sticky;bottom:-20px;background:var(--bg);padding:12px 0}.dfoot .sp{flex:1}
 .buybox{background:var(--mist);border-radius:14px;padding:12px 14px}.buyrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:6px;margin:4px 0}
 .buybtn{border-color:var(--plum2);color:var(--plum2);background:var(--card)}
-.buylog{list-style:none;margin:6px 0 0;padding:0;font-size:14px}.buylog li{padding:3px 0}
+.buylog{list-style:none;margin:6px 0 0;padding:0;font-size:14px}.buylog li{padding:6px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;border-top:1px solid var(--line)}.buylog li:first-child{border-top:0}
+.bacts{display:flex;gap:6px}.mini{min-height:34px;padding:0 12px;font-size:13px}
+.bedit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}.bedit input{padding:8px 10px}.bedit .bacts{grid-column:1/-1;justify-content:flex-end}
+@media(max-width:600px){.bedit{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.buyrow{grid-template-columns:1fr 1fr}.buyrow button{grid-column:1/-1}}
 .irow{display:grid;grid-template-columns:minmax(0,1fr) 110px 44px;gap:6px;margin-bottom:6px}.irow button{padding:0}
 .calc{margin-top:8px;font-size:14px}.calc td,.calc th{padding:6px 8px}
@@ -367,8 +370,8 @@ function rMaterials(){const sups=[...new Set(S.materials.map(x=>String(x.supplie
   $('#mCount').textContent=`共 ${S.materials.length} 種`;
   $('#mBody').innerHTML=ms.map(m=>{const low=m.stock!==''&&m.stock!=null&&num(m.stock)<5;return `<tr class="click${low?' low':''}" data-edit="materials" data-id="${esc(m.id)}" tabindex="0"><td><b>${esc(m.name)}</b>${repOf(m.family)?.id===m.id?' <span class="tag gold">代表香材</span>':''}</td><td><span class="tag n-${esc(m.tier||'中調')}">${esc(m.tier||'')}</span></td><td>${esc(m.family||'')}</td><td>${esc(m.desc||'')}</td><td class="n">${m.stock===''||m.stock==null?'':fix(num(m.stock))+' ml'}</td><td class="n">${m.cost===''||m.cost==null?'':'NT$'+fix(num(m.cost),2)}</td><td>${esc(m.supplier||'')}</td></tr>`}).join('')||`<tr><td colspan="7" class="empty">${S.materials.length?'沒有符合的香材':'香材庫還是空的。按「＋ 新香材」加入第一支精油或原料，或按上方「載入雲境香材清單」'}</td></tr>`}
 ['#mq','#mt','#mf','#ms'].forEach(s=>$(s).addEventListener('input',rMaterials));
-function buyLogHTML(b){b=(b||[]).slice().reverse();if(!b.length)return '<li class="mute">還沒有進貨紀錄</li>';
-  return b.slice(0,6).map(x=>`<li><b>${esc(md(x.date))}</b>　${money(x.price)} / ${esc(x.vol)}ml（${'NT$'+fix(num(x.price)/num(x.vol),2)}/ml）${x.supplier?' · '+esc(x.supplier):''}</li>`).join('')+(b.length>6?`<li class="mute">還有 ${b.length-6} 筆較早的紀錄</li>`:'')}
+function buyLogHTML(b){const all=(b||[]).map((x,i)=>({x,i})).reverse();if(!all.length)return '<li class="mute">還沒有進貨紀錄</li>';
+  return all.map(({x,i})=>`<li><span><b>${esc(md(x.date))}</b>　${money(x.price)} / ${esc(x.vol)}ml（${'NT$'+fix(num(x.price)/num(x.vol),2)}/ml）${x.supplier?' · '+esc(x.supplier):''}</span><span class="bacts"><button type="button" class="mini" data-bedit="${i}">修改</button><button type="button" class="mini" data-bdel="${i}">刪除</button></span></li>`).join('')}
 function parseDesc(t){const out=[];let cur=null;
   for(const raw of String(t||'').split(/\r?\n/)){const line=raw.trim();if(!line)continue;
     const h=line.match(/^【(.+?)】$/);if(h){cur={name:h[1].trim()};out.push(cur);continue}if(!cur)continue;
@@ -391,7 +394,17 @@ function editMaterial(m){const isNew=!m;m=m||{id:uid(),tier:'中調',family:'花
      m.buys=[...(m.buys||[]),{date,price:String(p),vol:String(v),supplier:sup}];
      q('stock').value=stock;q('buyPrice').value=p;q('buyVol').value=v;q('cost').value=cost;
      Object.assign(fd,{stock,buyPrice:String(p),buyVol:String(v),cost,supplier:sup,rep:fd.rep?'1':'0'});
-     put('materials',{...m,...fd});$('#bP').value='';$('#bV').value='';$('#buyLog').innerHTML=buyLogHTML(m.buys);toast(`已進貨 ${fix(v)}ml，庫存現在 ${stock}ml`)}}}
+     put('materials',{...m,...fd});$('#bP').value='';$('#bV').value='';$('#buyLog').innerHTML=buyLogHTML(m.buys);toast(`已進貨 ${fix(v)}ml，庫存現在 ${stock}ml`)};
+   const redraw=()=>{$('#buyLog').innerHTML=buyLogHTML(m.buys)};
+   const saveBuys=list=>{m.buys=list;const cur=S.materials.find(x=>x.id===m.id);if(cur)put('materials',{...cur,buys:list});redraw()};
+   df.__bedit=(i,btn)=>{const x=(m.buys||[])[i];if(!x)return;const li=btn.closest('li');
+     li.innerHTML=`<div class="bedit"><input type="date" data-k="date" value="${esc(x.date)}" aria-label="日期"><input type="number" min="0" data-k="price" value="${esc(x.price)}" aria-label="價格" placeholder="價格"><input type="number" min="0" step="0.1" data-k="vol" value="${esc(x.vol)}" aria-label="容量" placeholder="容量 ml"><input data-k="supplier" list="supList" value="${esc(x.supplier||'')}" aria-label="供應商" placeholder="供應商"><span class="bacts"><button type="button" class="mini" data-bcancel>取消</button><button type="button" class="mini pri" data-bsave="${i}">儲存這筆</button></span></div>`};
+   df.__bsave=(i,btn)=>{const box=btn.closest('.bedit'),g=k=>box.querySelector(`[data-k=${k}]`).value.trim();
+     if(!(num(g('price'))>0&&num(g('vol'))>0))return toast('價格和容量要大於 0');
+     const list=(m.buys||[]).slice();list[i]={date:g('date')||list[i].date,price:String(num(g('price'))),vol:String(num(g('vol'))),supplier:g('supplier')};saveBuys(list);toast('已修改這筆進貨紀錄')};
+   df.__bdel=(i,btn)=>{if(!btn.dataset.armed){btn.dataset.armed=1;btn.textContent='確定刪除？';return}
+     const list=(m.buys||[]).slice();list.splice(i,1);saveBuys(list);toast('已刪除這筆進貨紀錄（庫存沒有變動）')};
+   df.__bredraw=redraw}}
 
 /* ---------- 委託單 ---------- */
 const PRICE={'單人客製化香氛':{15:550,30:750,50:950},'動漫角色定製香氛':{15:500,30:700,50:900},'雲朵獨家製作香氛':{15:450,30:650,50:850}};
@@ -481,6 +494,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-edi
   if(ds.edit){const it=S[ds.edit].find(x=>x.id===ds.id);if(it)EDIT[ds.edit](it);return}
   if(ds.new){if(ds.new==='events')editEvent(null,ds.date);else EDIT[ds.new](null);return}
   if(ds.mv){const f=S.formulas.find(x=>x.id===ds.mv);if(!f)return;const i=Math.max(0,Math.min(FST.length-1,FST.indexOf(f.status||FST[0])+Number(ds.d)));put('formulas',{...f,status:FST[i]});return}
+  if(ds.bedit!==undefined){$('#df').__bedit(+ds.bedit,b);return}
+  if(ds.bsave!==undefined){$('#df').__bsave(+ds.bsave,b);return}
+  if(ds.bdel!==undefined){$('#df').__bdel(+ds.bdel,b);return}
+  if('bcancel' in ds){$('#df').__bredraw();return}
   if(ds.del){if(b.dataset.armed){del(ds.del,ds.id);closeDlg()}else{b.dataset.armed=1;b.textContent='再按一次確認刪除'}return}
   if('addrow' in ds){$('#items').insertAdjacentHTML('beforeend',irow());return}
   if('rmrow' in ds){b.closest('.irow').remove();$('#df').dispatchEvent(new Event('input'));return}
