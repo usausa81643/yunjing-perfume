@@ -34,6 +34,10 @@ input,select,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;b
 textarea{resize:vertical}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>/* 總覽首頁只留圓環和狀態小卡；分頁列與下方清單到其他頁面才出現 */
+body[data-view=home] header.top nav{display:none}
+body[data-view=home] #v-home>.cols{display:none}
+</style>
 </head>
 <body data-view="home">
 
