@@ -255,7 +255,7 @@ function gate(state,msg){const g=$('#gate');g.hidden=!state;if(!state)return;
   $('#gateMsg').textContent=msg||'';$('#gLogin').hidden=state!=='login';$('#gLogout').hidden=state!=='denied'}
 const loaded={};
 function startSync(){stopSync();for(const k in S){S[k]=[];loaded[k]=false;unsubs.push(onSnapshot(collection(fs,k),{includeMetadataChanges:true},snap=>{
-    S[k]=snap.docs.map(x=>({...x.data(),id:x.id}));setSync(snap.metadata.fromCache?'離線中':'已同步',snap.metadata.fromCache);if(!snap.metadata.fromCache){loaded[k]=true;if(k==='materials')for(const m of S.materials)if(FAM_RENAME[m.family])put('materials',{...m,family:FAM_RENAME[m.family]});if(k==='materials'||k==='settings')pubCatalog()}render()},
+    S[k]=snap.docs.map(x=>({...x.data(),id:x.id}));setSync(snap.metadata.fromCache?'離線中':'已同步',snap.metadata.fromCache);if(!snap.metadata.fromCache){loaded[k]=true;if(k==='materials')for(const m of S.materials)if(FAM_RENAME[m.family])put('materials',{...m,family:FAM_RENAME[m.family]});if(k==='materials'||k==='settings')pubCatalog();if(k==='formulas')autoMove()}render()},
     err=>{if(err.code==='permission-denied'){stopSync();gate('denied','這個 Google 帳號（'+(auth.currentUser?.email||'')+'）沒有工作室的權限。請換成被加入的帳號登入。')}else setSync('讀取失敗',1)}))}}
 function stopSync(){unsubs.forEach(u=>u());unsubs=[]}
 let provider;
@@ -305,6 +305,10 @@ const hasStock=m=>m.stock!=null&&String(m.stock).trim()!=='';
 const fullOf=m=>num(m.full)||num(m.buyVol)||0;
 const alertOf=m=>{if(m.alert!=null&&String(m.alert).trim()!=='')return num(m.alert);const f=fullOf(m);return f?Math.round(f/3*10)/10:5};
 const isLow=m=>hasStock(m)&&num(m.stock)<=alertOf(m);
+/* 熟成天數到了，自動從「浸泡熟成中」移到「待試香」；每個調製日期只自動移一次，她手動移回去就不會再被移走 */
+function autoMove(){if(!loaded.formulas)return;const t=today();
+  for(const f of S.formulas)if(f.status==='浸泡熟成中'&&f.made&&readyDate(f)<=t&&f.autoMoved!==f.made)put('formulas',{...f,status:'待試香',autoMoved:f.made})}
+setInterval(()=>{try{autoMove()}catch(e){}},30*60*1000);
 const readyDate=f=>f.made?addDays(f.made,f.aging||0):'';
 function fcard(f){const aged=f.made?Math.max(0,diff(f.made,today())):0;const ag=num(f.aging);const pct=ag?Math.min(100,aged/ag*100):100;const rd=readyDate(f);const ready=f.status==='浸泡熟成中'&&rd&&rd<=today();
   return `<article class="fc${ready?' ready':''}"><button class="lnk" data-edit="formulas" data-id="${esc(f.id)}">${esc(f.name||'未命名配方')}</button>
@@ -318,8 +322,8 @@ function rHome(){const d=new Date();$('#hello').textContent=`今天的調香台 
   const t=today();
   const due=S.orders.filter(o=>o.due&&!OFF.includes(o.status)&&diff(t,o.due)<=14).sort((a,b)=>a.due.localeCompare(b.due));
   $('#dueList').innerHTML=due.map(o=>{const n=diff(t,o.due);return li(`<button class="lnk" data-edit="orders" data-id="${esc(o.id)}">${esc(o.customer||'客人')}</button><span class="meta">${esc(o.product||'')} · ${md(o.due)} </span>${n<0?'<span class="tag warn">逾期 '+(-n)+' 天</span>':n===0?'<span class="tag gold">今天</span>':'<span class="tag">剩 '+n+' 天</span>'}`)}).join('')||'<li class="empty">兩週內沒有要交的委託</li>';
-  const rd=S.formulas.filter(f=>f.status==='浸泡熟成中'&&readyDate(f)&&readyDate(f)<=t);
-  $('#readyList').innerHTML=rd.map(f=>li(`<button class="lnk" data-edit="formulas" data-id="${esc(f.id)}">${esc(f.name)}</button><span class="meta">${md(readyDate(f))} 熟成完成</span>`)).join('')||'<li class="empty">目前沒有</li>';
+  const rd=S.formulas.filter(f=>f.status==='待試香'||(f.status==='浸泡熟成中'&&readyDate(f)&&readyDate(f)<=t)).sort((a,b)=>String(readyDate(a)).localeCompare(String(readyDate(b))));
+  $('#readyList').innerHTML=rd.map(f=>li(`<button class="lnk" data-edit="formulas" data-id="${esc(f.id)}">${esc(f.name)}</button><span class="meta">${f.made?md(readyDate(f))+' 熟成完成':'待試香'}</span>`)).join('')||'<li class="empty">目前沒有</li>';
   const low=S.materials.filter(isLow).sort((a,b)=>num(a.stock)/(alertOf(a)||1)-num(b.stock)/(alertOf(b)||1)),noStock=S.materials.filter(m=>!hasStock(m)).sort(byName);
   $('#lowList').innerHTML=(low.map(m=>li(`<button class="lnk" data-edit="materials" data-id="${esc(m.id)}">${esc(m.name)}</button><span class="meta">剩 ${fix(num(m.stock))} ml（${fix(alertOf(m))} ml 以下提醒）${m.supplier?' · '+esc(m.supplier):''}</span>`)).join('')||'<li class="empty">庫存都還夠</li>')
     +(noStock.length?`<li class="nost"><span class="meta">還沒填庫存（${noStock.length}）</span><div class="nostags">${noStock.map(m=>`<button class="tag" data-edit="materials" data-id="${esc(m.id)}">${esc(m.name)}</button>`).join('')}</div></li>`:'');
