@@ -361,20 +361,33 @@ const TA=(l,n,v)=>`<label class="f wide"><span>${l}</span><textarea name="${n}" 
 function readItems(){return [...document.querySelectorAll('#df .irow')].map(r=>({m:r.querySelector('select').value,p:r.querySelector('input').value})).filter(i=>i.m)}
 function readFormula(base){const fd=Object.fromEntries(new FormData($('#df')));const o={...base};for(const k of ['name','kind','conc','volume','made','aging','status','rating','orderId','h1','h4','d1','notes'])o[k]=fd[k]??'';o.items=readItems();return o}
 
-/* 依配方算出的 ml 扣香材庫存；沒填庫存的香材會略過並提醒 */
-function deductStock(o){const c=calc(o),done=[],miss=[];
-  for(const r of c.rows){const cur=r.m.id&&S.materials.find(x=>x.id===r.m.id);if(!cur)continue;
-    if(hasStock(cur)){put('materials',{...cur,stock:fix(Math.max(0,num(cur.stock)-r.ml),2)});done.push(cur.name)}else miss.push(cur.name)}
-  setTimeout(()=>toast((done.length?`已扣除 ${done.length} 種香材的庫存`:'沒有扣到庫存')+(miss.length?`；這些還沒填庫存所以沒扣：${miss.join('、')}`:'')),60)}
+/* 庫存扣除：
+   1) 試香：每次儲存時，比對這個配方「已扣過的試香滴數」，只扣新增的滴數（滴數÷每ml滴數）；滴數改少會加回去
+   2) 正式調製：勾選「這瓶已經調好」時，扣掉這瓶各香材的 ml */
+function trialDeduct(o,prev){const dpm=num(cfg('dpm'))||20,cur={},old=prev.trialUsed||{},r={used:[],back:[],miss:[]};
+  for(const i of o.items||[])if(i.m&&dropsOf(i.p)>0)cur[i.m]=(cur[i.m]||0)+dropsOf(i.p);
+  for(const id of new Set([...Object.keys(cur),...Object.keys(old)])){const d=(cur[id]||0)-num(old[id]);if(!d)continue;
+    const m=S.materials.find(x=>x.id===id);if(!m)continue;
+    if(!hasStock(m)){if(d>0)r.miss.push(m.name);continue}
+    put('materials',{...m,stock:fix(Math.max(0,num(m.stock)-d/dpm),2)});(d>0?r.used:r.back).push(`${m.name} ${fix(Math.abs(d))}滴`)}
+  o.trialUsed=Object.fromEntries(Object.entries(cur).map(([k,v])=>[k,String(v)]));return r}
+function deductStock(o){const c=calc(o),r={done:[],miss:[]};
+  for(const row of c.rows){const cur=row.m.id&&S.materials.find(x=>x.id===row.m.id);if(!cur)continue;
+    if(hasStock(cur)){put('materials',{...cur,stock:fix(Math.max(0,num(cur.stock)-row.ml),2)});r.done.push(cur.name)}else r.miss.push(cur.name)}
+  return r}
 function editFormula(f){const isNew=!f;f=f||{id:uid(),name:'',kind:'織物香氛',conc:15,volume:15,made:today(),aging:28,status:FST[0],items:[{},{},{}]};
   const ords=[['','（不是委託）']].concat(S.orders.filter(o=>!['取消'].includes(o.status)).map(o=>[o.id,(o.customer||'客人')+(o.due?' · '+md(o.due):'')]));
   const body=`<div class="dgrid">${F('配方名稱','name',f.name,'text','placeholder="例如：雨後茉莉"')}${SEL('類型','kind',f.kind,Object.keys(KINDS))}${F('香精濃度 %','conc',f.conc,'number','step="0.5" min="0" max="100"')}${F('總容量 ml','volume',f.volume,'number','step="1" min="0"')}
     ${F('調製日期','made',f.made,'date')}${F('熟成天數','aging',f.aging,'number','min="0"')}${SEL('狀態','status',f.status,FST)}${SEL('評分','rating',f.rating,[['','—'],['1','★'],['2','★★'],['3','★★★'],['4','★★★★'],['5','★★★★★']])}${SEL('對應委託','orderId',f.orderId,ords)}</div>
-    <div class="two"><div><h3>香材與滴數</h3><p class="small mute">填試香時的滴數，分次加的可以寫成 3+3+1。系統會依滴數比例，換算成正式調製時每種香材要加幾 ml。</p>${S.materials.length?'':'<p class="small" style="color:var(--warn)">香材庫還是空的，先到「香材庫」新增香材。</p>'}<div id="items">${(f.items&&f.items.length?f.items:[{}]).map(irow).join('')}</div><button type="button" data-addrow>＋ 加一種香材</button><div id="calcOut"></div></div>
+    <div class="two"><div><h3>香材與滴數</h3><p class="small mute">填試香時的滴數，分次加的可以寫成 3+3+1。系統會依滴數比例，換算成正式調製時每種香材要加幾 ml。試香用掉的滴數，儲存時會自動從庫存扣掉。</p>${S.materials.length?'':'<p class="small" style="color:var(--warn)">香材庫還是空的，先到「香材庫」新增香材。</p>'}<div id="items">${(f.items&&f.items.length?f.items:[{}]).map(irow).join('')}</div><button type="button" data-addrow>＋ 加一種香材</button><div id="calcOut"></div></div>
     <div><h3>香調金字塔</h3><div id="pyrOut"></div></div></div>
     <h3 style="margin-top:20px">試香紀錄</h3><div class="dgrid" style="margin-top:8px">${TA('噴上 1 小時','h1',f.h1)}${TA('4 小時後','h4',f.h4)}${TA('隔天','d1',f.d1)}${TA('筆記／微調方向','notes',f.notes)}</div>
-    <label class="dedu"><input type="checkbox" name="deduct" value="1"${f.deducted?'':' checked'}><span>${f.deducted?`已在 ${esc(md(f.deducted))} 扣過庫存${num(f.deductCount)>1?`（共 ${num(f.deductCount)} 瓶）`:''}。<b>再做一瓶</b>的話勾選這裡，儲存時會再扣一次。`:'<b>這瓶已經調好</b>：儲存時自動從香材庫存扣掉這次的用量。只是試香、還沒正式調製的話，取消勾選。'}</span></label>`;
-  openDlg(isNew?'新配方':'編輯配方',body,()=>{const o=readFormula(f);if(!o.name.trim())o.name='未命名配方';if($('#df [name=deduct]')?.checked){deductStock(o);o.deducted=today();o.deductCount=String(num(f.deductCount)+1)}put('formulas',o)},isNew?null:['formulas',f.id]);
+    <label class="dedu"><input type="checkbox" name="deduct" value="1"${f.deducted?'':' checked'}><span>${f.deducted?`已在 ${esc(md(f.deducted))} 扣過庫存${num(f.deductCount)>1?`（共 ${num(f.deductCount)} 瓶）`:''}。<b>再做一瓶</b>的話勾選這裡，儲存時會再扣一次。`:'<b>這瓶已經調好</b>：儲存時自動從香材庫存扣掉這瓶的用量。還沒正式調製的話，取消勾選。'}</span></label>`;
+  openDlg(isNew?'新配方':'編輯配方',body,()=>{const o=readFormula(f);if(!o.name.trim())o.name='未命名配方';const msg=[],miss=new Set();const t=trialDeduct(o,f);
+    if(t.used.length)msg.push('試香扣除：'+t.used.join('、'));if(t.back.length)msg.push('試香滴數減少，已加回：'+t.back.join('、'));t.miss.forEach(x=>miss.add(x));
+    if($('#df [name=deduct]')?.checked){const d=deductStock(o);o.deducted=today();o.deductCount=String(num(f.deductCount)+1);if(d.done.length)msg.push(`這瓶的用量已從 ${d.done.length} 種香材扣除`);d.miss.forEach(x=>miss.add(x))}
+    if(miss.size)msg.push('這些還沒填庫存所以沒扣：'+[...miss].join('、'));
+    put('formulas',o);if(msg.length)setTimeout(()=>toast(msg.join('；')),60)},isNew?null:['formulas',f.id]);
   const upd=e=>{if(e&&e.target.name==='kind'&&KINDS[e.target.value]!=null)$('#df [name=conc]').value=KINDS[e.target.value];const c=calc(readFormula(f));$('#calcOut').innerHTML=calcHTML(c);$('#pyrOut').innerHTML=pyrHTML(c)};
   $('#df').addEventListener('input',upd);$('#df').addEventListener('change',upd);upd();}
 
