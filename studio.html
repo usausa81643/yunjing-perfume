@@ -309,7 +309,7 @@ const readyDate=f=>f.made?addDays(f.made,f.aging||0):'';
 function fcard(f){const aged=f.made?Math.max(0,diff(f.made,today())):0;const ag=num(f.aging);const pct=ag?Math.min(100,aged/ag*100):100;const rd=readyDate(f);const ready=f.status==='浸泡熟成中'&&rd&&rd<=today();
   return `<article class="fc${ready?' ready':''}"><button class="lnk" data-edit="formulas" data-id="${esc(f.id)}">${esc(f.name||'未命名配方')}</button>
   <div class="meta">${esc(f.kind||'')}${f.volume?' · '+esc(f.volume)+'ml':''}${f.orderId&&S.orders.find(o=>o.id===f.orderId)?' · 委託：'+esc(S.orders.find(o=>o.id===f.orderId).customer):''}</div>
-  ${f.status==='浸泡熟成中'&&f.made?`<div class="bar"><i style="width:${pct.toFixed(0)}%"></i></div><div class="meta">熟成 ${aged} / ${ag} 天${ready?' · <b style="color:var(--gold)">可以試香了</b>':' · '+md(rd)+' 可試香'}</div>`:''}
+  ${f.status==='浸泡熟成中'&&f.made?`<div class="bar"><i style="width:${pct.toFixed(0)}%"></i></div><div class="meta">熟成 ${aged} / ${ag} 天${ag===3?'（冷藏）':''}${ready?' · <b style="color:var(--gold)">可以試香了</b>':' · '+md(rd)+' 可試香'}</div>`:''}
   <div class="mv">${FST.indexOf(f.status)>0?`<button data-mv="${esc(f.id)}" data-d="-1" aria-label="移到上一欄">←</button>`:''}${FST.indexOf(f.status)<FST.length-1?`<button data-mv="${esc(f.id)}" data-d="1" aria-label="移到下一欄">→</button>`:''}</div></article>`}
 function li(html){return `<li>${html}</li>`}
 function rHome(){const d=new Date();$('#hello').textContent=`今天的調香台 · ${d.getMonth()+1}月${d.getDate()}日`;
@@ -375,10 +375,10 @@ function deductStock(o){const c=calc(o),r={done:[],miss:[]};
   for(const row of c.rows){const cur=row.m.id&&S.materials.find(x=>x.id===row.m.id);if(!cur)continue;
     if(hasStock(cur)){put('materials',{...cur,stock:fix(Math.max(0,num(cur.stock)-row.ml),2)});r.done.push(cur.name)}else r.miss.push(cur.name)}
   return r}
-function editFormula(f){const isNew=!f;f=f||{id:uid(),name:'',kind:'織物香氛',conc:15,volume:15,made:today(),aging:28,status:FST[0],items:[{},{},{}]};
+function editFormula(f){const isNew=!f;f=f||{id:uid(),name:'',kind:'織物香氛',conc:15,volume:15,made:today(),aging:'7',status:FST[0],items:[{},{},{}]};
   const ords=[['','（不是委託）']].concat(S.orders.filter(o=>!['取消'].includes(o.status)).map(o=>[o.id,(o.customer||'客人')+(o.due?' · '+md(o.due):'')]));
   const body=`<div class="dgrid">${F('配方名稱','name',f.name,'text','placeholder="例如：雨後茉莉"')}${SEL('類型','kind',f.kind,Object.keys(KINDS))}${F('香精濃度 %','conc',f.conc,'number','step="0.5" min="0" max="100"')}${F('總容量 ml','volume',f.volume,'number','step="1" min="0"')}
-    ${F('調製日期','made',f.made,'date')}${F('熟成天數','aging',f.aging,'number','min="0"')}${SEL('狀態','status',f.status,FST)}${SEL('評分','rating',f.rating,[['','—'],['1','★'],['2','★★'],['3','★★★'],['4','★★★★'],['5','★★★★★']])}${SEL('對應委託','orderId',f.orderId,ords)}</div>
+    ${F('調製日期','made',f.made,'date')}${SEL('熟成','aging',f.aging,[['3','3 天（冷藏）'],['7','7 天']].concat(f.aging&&!['3','7'].includes(String(f.aging))?[[String(f.aging),f.aging+' 天（舊設定）']]:[]))}${SEL('狀態','status',f.status,FST)}${SEL('評分','rating',f.rating,[['','—'],['1','★'],['2','★★'],['3','★★★'],['4','★★★★'],['5','★★★★★']])}${SEL('對應委託','orderId',f.orderId,ords)}</div>
     <div class="two"><div><h3>香材與滴數</h3><p class="small mute">填試香時的滴數，分次加的可以寫成 3+3+1。系統會依滴數比例，換算成正式調製時每種香材要加幾 ml。試香用掉的滴數，儲存時會自動從庫存扣掉。</p>${S.materials.length?'':'<p class="small" style="color:var(--warn)">香材庫還是空的，先到「香材庫」新增香材。</p>'}<div id="items">${(f.items&&f.items.length?f.items:[{}]).map(irow).join('')}</div><button type="button" data-addrow>＋ 加一種香材</button><div id="calcOut"></div></div>
     <div><h3>香調金字塔</h3><div id="pyrOut"></div></div></div>
     <h3 style="margin-top:20px">試香紀錄</h3><div class="dgrid" style="margin-top:8px">${TA('噴上 1 小時','h1',f.h1)}${TA('4 小時後','h4',f.h4)}${TA('隔天','d1',f.d1)}${TA('筆記／微調方向','notes',f.notes)}</div>
