@@ -66,6 +66,16 @@ body[data-view=order] .studio{display:none}
 .board{display:grid;grid-template-columns:repeat(4,minmax(230px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px}
 .col{background:var(--mist);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:220px}
 .col h3{display:flex;justify-content:space-between;font-size:16px}
+.board.stsum{grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible}
+@media(max-width:640px){.board.stsum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stile{all:unset;box-sizing:border-box;width:100%;min-width:0;cursor:pointer;background:var(--mist);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;border:2px solid transparent;transition:border-color .15s,background .15s}
+.stile:hover{border-color:color-mix(in srgb,var(--plum2) 35%,transparent)}.stile:focus-visible{outline:2px solid var(--gold)}
+.stile.on{background:var(--card);border-color:var(--plum2)}
+.stile .sn{font-size:15px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}.stile .sn i{font-style:normal;color:var(--mute);font-size:13px;font-weight:400}
+.stile b{font-family:"Noto Serif TC",serif;font-size:38px;line-height:1.15;color:var(--plum2)}.stile b small{font-size:15px;color:var(--mute);margin-left:4px;font-weight:400}
+.stile .meta{min-height:1.4em}.stile.zero b{color:var(--mute)}
+.bopen{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px;background:var(--mist);border-radius:16px;padding:12px;margin-top:10px}
+.bopen[hidden]{display:none}
 .fc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;border-top:4px solid var(--mid)}
 .fc.ready{border-top-color:var(--gold)}
 .lnk{all:unset;cursor:pointer;font-weight:700;display:block}.lnk:focus-visible{outline:2px solid var(--gold)}
@@ -83,7 +93,7 @@ body[data-view=order] .studio{display:none}
 <main>
 <section id="v-home" class="view wrap">
   <div class="head"><h1 id="hello">今天的調香台</h1><button class="pri" data-new="formulas">＋ 新配方</button></div>
-  <div class="board" id="board"></div>
+  <div class="board stsum" id="board"></div><div class="bopen" id="boardOpen" hidden></div>
   <div class="cols">
     <div class="card"><h3>即將交件</h3><ul id="dueList"></ul></div>
     <div class="card"><h3>熟成完成，可以試香</h3><ul id="readyList"></ul></div>
@@ -371,9 +381,15 @@ function fcard(f){const aged=f.made?Math.max(0,diff(f.made,today())):0;const ag=
   ${f.status==='浸泡熟成中'&&f.made?`<div class="bar"><i style="width:${pct.toFixed(0)}%"></i></div><div class="meta">熟成 ${aged} / ${ag} 天${ag===3?'（冷藏）':''}${ready?' · <b style="color:var(--gold)">可以試香了</b>':' · '+md(rd)+' 可試香'}</div>`:''}
   <div class="mv">${FST.indexOf(f.status)>0?`<button data-mv="${esc(f.id)}" data-d="-1" aria-label="移到上一欄">←</button>`:''}${FST.indexOf(f.status)<FST.length-1?`<button data-mv="${esc(f.id)}" data-d="1" aria-label="移到下一欄">→</button>`:''}</div></article>`}
 function li(html){return `<li>${html}</li>`}
+let boardOpen='';try{boardOpen=localStorage.getItem('yj-board')||''}catch(e){}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bst]');if(!b)return;boardOpen=boardOpen===b.dataset.bst?'':b.dataset.bst;try{localStorage.setItem('yj-board',boardOpen)}catch(x){}rHome()});
 function rHome(){const d=new Date();$('#hello').textContent=`今天的調香台 · ${d.getMonth()+1}月${d.getDate()}日`;
   $('#board').innerHTML=FST.map(st=>{const fs=S.formulas.filter(f=>(f.status||FST[0])===st).sort((a,b)=>String(readyDate(a)).localeCompare(String(readyDate(b))));
-    return `<div class="col"><h3>${st}<span class="meta">${fs.length}</span></h3>${fs.map(fcard).join('')||'<div class="empty">'+(st===FST[0]?'還沒有正在熟成的香水，按「＋ 新配方」開始':'—')+'</div>'}</div>`}).join('');
+    const t0=today(),rdy=fs.filter(f=>readyDate(f)&&readyDate(f)<=t0).length,nx=fs.map(readyDate).filter(x=>x&&x>t0).sort()[0];
+    const hint=st===FST[0]?(rdy?`${rdy} 款已熟成`:nx?`最早 ${md(nx)} 可試香`:''):'';
+    return `<button type="button" class="stile${boardOpen===st?' on':''}${fs.length?'':' zero'}" data-bst="${esc(st)}" aria-expanded="${boardOpen===st}"><span class="sn">${st}<i>${boardOpen===st?'收起 ▴':'查看 ▾'}</i></span><b>${fs.length}<small>款</small></b><span class="meta">${hint}</span></button>`}).join('');
+  {const fs=boardOpen?S.formulas.filter(f=>(f.status||FST[0])===boardOpen).sort((a,b)=>String(readyDate(a)).localeCompare(String(readyDate(b)))):[];
+   $('#boardOpen').hidden=!boardOpen;$('#boardOpen').innerHTML=fs.map(fcard).join('')||'<div class="empty">'+(boardOpen===FST[0]?'還沒有正在熟成的香水，按「＋ 新配方」開始':'這裡目前沒有配方')+'</div>'}
   const t=today();
   const due=S.orders.filter(o=>o.due&&!OFF.includes(o.status)&&diff(t,o.due)<=14).sort((a,b)=>a.due.localeCompare(b.due));
   $('#dueList').innerHTML=due.map(o=>{const n=diff(t,o.due);return li(`<button class="lnk" data-edit="orders" data-id="${esc(o.id)}">${esc(o.customer||'客人')}</button><span class="meta">${esc(o.product||'')} · ${md(o.due)} </span>${n<0?'<span class="tag warn">逾期 '+(-n)+' 天</span>':n===0?'<span class="tag gold">今天</span>':'<span class="tag">剩 '+n+' 天</span>'}`)}).join('')||'<li class="empty">兩週內沒有要交的委託</li>';
