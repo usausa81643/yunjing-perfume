@@ -336,10 +336,10 @@ function rFormulas(){const q=$('#fq').value.trim().toLowerCase(),st=$('#fs').val
     <div class="notes3">${c.rows.map(r=>`<span class="tag n-${esc(r.m.tier||'中調')}">${esc(r.m.name)} ${fix(r.drops)} 滴</span>`).join('')}</div></button>`}).join('')||'<p class="empty">還沒有配方。按「＋ 新配方」寫下第一支。</p>'}
 $('#fq').addEventListener('input',rFormulas);$('#fs').addEventListener('change',rFormulas);
 
-/* 依筆記算法：香精量＝總容量×濃度；基底＝總容量−香精量；每種香材 ml＝滴數÷總滴數×香精量（取到小數第二位，無條件捨去）
+/* 依筆記算法：香精量＝總容量×濃度；基底＝總容量−香精量；每種香材 ml＝滴數÷總滴數×香精量（取到小數第二位，四捨五入）
    滴數可以寫成 3+3+1（分次加的滴數），會自動加總 */
 const dropsOf=v=>String(v??'').split(/[+＋\s,，、]+/).reduce((a,x)=>a+num(x),0);
-const t2=x=>Math.floor(x*100+1e-9)/100;
+const t2=x=>Math.round(x*100+1e-9)/100;
 function calc(f){const dpm=num(cfg('dpm'))||20,vol=num(f.volume),conc=num(f.conc),oil=vol*conc/100;
   const items=(f.items||[]).filter(i=>i.m&&dropsOf(i.p)>0),sum=items.reduce((a,i)=>a+dropsOf(i.p),0);
   const rows=items.map(i=>{const m=mat(i.m)||{name:'（已刪除的香材）',tier:'中調'};const drops=dropsOf(i.p),share=sum?drops/sum:0,ml=t2(share*oil);return {m,raw:String(i.p),drops,share,ml,cost:ml*num(m.cost)}});
@@ -349,7 +349,7 @@ function calcHTML(c){if(!c.rows.length)return '<p class="empty">加入香材和�
   return `<p class="small" style="margin:0 0 8px"><b>香精 ${r2(c.oil)} ml</b>（${c.vol} ml × ${c.conc}%）　<b>基底 ${r2(c.alc)} ml</b></p>
   <table class="calc"><thead><tr><th>香材</th><th class="n">滴數</th><th class="fx">算式</th><th class="n">ml</th><th class="n">成本</th></tr></thead><tbody>${c.rows.map(r=>`<tr><td>${esc(r.m.name)}</td><td class="n">${/[+＋\s,，、]/.test(r.raw.trim())?`<span class="mute">${esc(r.raw.trim())}＝</span>`:''}${fix(r.drops)}</td><td class="mute fx">${fix(r.drops)}÷${fix(c.drops)}×${r2(c.oil)}</td><td class="n"><b>${r.ml.toFixed(2)}</b></td><td class="n">${money(r.cost)}</td></tr>`).join('')}
   <tr><td><b>合計</b></td><td class="n"><b>${fix(c.drops)}</b></td><td class="fx"></td><td class="n"><b>${r2(c.rows.reduce((a,r)=>a+r.ml,0))}</b></td><td class="n"><b>${money(c.cost)}</b></td></tr></tbody></table>
-  <p class="small mute">ml 取到小數第二位（無條件捨去），所以合計可能比香精量少一點點。</p>`}
+  <p class="small mute">ml 取到小數第二位（四捨五入），所以合計可能和香精量差 0.01～0.02 ml。</p>`}
 function pyrHTML(c){return `<div class="pyr">${TIERS.map((t,i)=>{const rs=c.rows.filter(r=>(r.m.tier||'中調')===t);const sh=rs.reduce((a,r)=>a+r.share,0);
   return `<div class="tier"><div class="shape s${i}"><span>${t}</span></div><div class="lst"><b>${t} ${fix(sh*100,0)}%</b><br>${rs.map(r=>esc(r.m.name)+' '+fix(r.share*100,0)+'%').join('、')||'<span class="mute">—</span>'}</div></div>`}).join('')}</div>`}
 
