@@ -331,22 +331,27 @@ function rFormulas(){const q=$('#fq').value.trim().toLowerCase(),st=$('#fs').val
   $('#fList').innerHTML=fs.map(f=>{const c=calc(f);return `<button class="card fcard" data-edit="formulas" data-id="${esc(f.id)}"><div class="row"><h3>${esc(f.name||'未命名配方')}</h3><span class="tag">${esc(f.status||FST[0])}</span></div>
     <div class="meta">${esc(f.kind||'')} · ${esc(f.conc||0)}% · ${esc(f.volume||0)}ml${f.made?' · '+md(f.made)+' 調製':''}${c.cost?' · 成本 '+money(c.cost):''}</div>
     ${num(f.rating)?`<div class="stars" aria-label="${num(f.rating)} 顆星">${'★'.repeat(num(f.rating))}</div>`:''}
-    <div class="notes3">${c.rows.map(r=>`<span class="tag n-${esc(r.m.tier||'中調')}">${esc(r.m.name)} ${fix(r.share*100,0)}%</span>`).join('')}</div></button>`}).join('')||'<p class="empty">還沒有配方。按「＋ 新配方」寫下第一支。</p>'}
+    <div class="notes3">${c.rows.map(r=>`<span class="tag n-${esc(r.m.tier||'中調')}">${esc(r.m.name)} ${fix(r.drops)} 滴</span>`).join('')}</div></button>`}).join('')||'<p class="empty">還沒有配方。按「＋ 新配方」寫下第一支。</p>'}
 $('#fq').addEventListener('input',rFormulas);$('#fs').addEventListener('change',rFormulas);
 
-function calc(f){const dpm=num(cfg('dpm'))||20,vol=num(f.volume),oil=vol*num(f.conc)/100;
+/* 份量＝實際滴數：ml＝滴數÷每ml滴數；酒精／基底＝總容量−香精；濃度＝香精÷總容量 */
+function calc(f){const dpm=num(cfg('dpm'))||20,vol=num(f.volume),target=num(f.conc);
   const items=(f.items||[]).filter(i=>i.m&&num(i.p)>0),sum=items.reduce((a,i)=>a+num(i.p),0);
-  const rows=items.map(i=>{const m=mat(i.m)||{name:'（已刪除的香材）',tier:'中調'};const share=sum?num(i.p)/sum:0,ml=oil*share;return {m,p:num(i.p),share,ml,drops:ml*dpm,cost:ml*num(m.cost)}});
-  return {rows,oil,alc:Math.max(0,vol-oil),cost:rows.reduce((a,r)=>a+r.cost,0),dpm}}
-function calcHTML(c){if(!c.rows.length)return '<p class="empty">加入香材與份量後，這裡會算出每種香材要幾 ml、約幾滴。</p>';
-  return `<table class="calc"><thead><tr><th>香材</th><th class="n">比例</th><th class="n">ml</th><th class="n">約滴數</th><th class="n">成本</th></tr></thead><tbody>${c.rows.map(r=>`<tr><td>${esc(r.m.name)}</td><td class="n">${fix(r.share*100)}%</td><td class="n">${fix(r.ml,2)}</td><td class="n">${Math.round(r.drops)}</td><td class="n">${money(r.cost)}</td></tr>`).join('')}
-  <tr><td><b>香精合計</b></td><td></td><td class="n"><b>${fix(c.oil,2)}</b></td><td class="n">${Math.round(c.oil*c.dpm)}</td><td class="n"><b>${money(c.cost)}</b></td></tr>
-  <tr><td>酒精／基底</td><td></td><td class="n">${fix(c.alc,2)}</td><td></td><td></td></tr></tbody></table><p class="small mute">滴數以每 ml ≈ ${c.dpm} 滴估算（可在設定調整），精準調香建議用電子秤或滴管量。</p>`}
+  const rows=items.map(i=>{const m=mat(i.m)||{name:'（已刪除的香材）',tier:'中調'};const drops=num(i.p),ml=drops/dpm;return {m,p:drops,drops,share:sum?drops/sum:0,ml,cost:ml*num(m.cost)}});
+  const oil=sum/dpm;return {rows,oil,drops:sum,vol,alc:Math.max(0,vol-oil),over:oil>vol&&vol>0,actual:vol?oil/vol*100:0,target,targetDrops:Math.round(vol*target/100*dpm),cost:rows.reduce((a,r)=>a+r.cost,0),dpm}}
+function calcHTML(c){if(!c.rows.length)return '<p class="empty">加入香材和滴數後，這裡會換算成 ml、酒精／基底要加多少，以及實際濃度。</p>';
+  const diff=c.targetDrops-c.drops;
+  return `<table class="calc"><thead><tr><th>香材</th><th class="n">滴數</th><th class="n">比例</th><th class="n">約 ml</th><th class="n">成本</th></tr></thead><tbody>${c.rows.map(r=>`<tr><td>${esc(r.m.name)}</td><td class="n">${fix(r.drops)}</td><td class="n">${fix(r.share*100)}%</td><td class="n">${fix(r.ml,2)}</td><td class="n">${money(r.cost)}</td></tr>`).join('')}
+  <tr><td><b>香精合計</b></td><td class="n"><b>${fix(c.drops)}</b></td><td></td><td class="n"><b>${fix(c.oil,2)}</b></td><td class="n"><b>${money(c.cost)}</b></td></tr>
+  <tr><td>酒精／基底</td><td></td><td></td><td class="n">${c.vol?fix(c.alc,2):'—'}</td><td></td></tr></tbody></table>
+  ${c.vol?`<p class="small" style="margin:8px 0 0"><b>實際濃度 ${fix(c.actual)}%</b>${c.target?`（目標 ${fix(c.target)}%，${c.vol}ml 約需 ${c.targetDrops} 滴${diff>0?`，還差 ${fix(diff)} 滴`:diff<0?`，多了 ${fix(-diff)} 滴`:'，剛好'}）`:''}</p>`:''}
+  ${c.over?'<p class="small" style="color:var(--warn);margin:4px 0 0">香精已經超過總容量，請確認滴數或容量。</p>':''}
+  <p class="small mute">以每 ml ≈ ${c.dpm} 滴換算（可在設定調整），實際滴管大小不同會有誤差。</p>`}
 function pyrHTML(c){return `<div class="pyr">${TIERS.map((t,i)=>{const rs=c.rows.filter(r=>(r.m.tier||'中調')===t);const sh=rs.reduce((a,r)=>a+r.share,0);
   return `<div class="tier"><div class="shape s${i}"><span>${t}</span></div><div class="lst"><b>${t} ${fix(sh*100,0)}%</b><br>${rs.map(r=>esc(r.m.name)+' '+fix(r.share*100,0)+'%').join('、')||'<span class="mute">—</span>'}</div></div>`}).join('')}</div>`}
 
 const mOpts=v=>'<option value="">選擇香材…</option>'+TIERS.map(t=>`<optgroup label="${t}">`+S.materials.filter(m=>(m.tier||'中調')===t).sort(byName).map(m=>`<option value="${esc(m.id)}"${m.id===v?' selected':''}>${esc(m.name)}</option>`).join('')+'</optgroup>').join('');
-const irow=(i={})=>`<div class="irow"><select aria-label="香材">${mOpts(i.m)}</select><input type="number" min="0" step="0.1" inputmode="decimal" placeholder="份量" aria-label="份量（份／滴）" value="${esc(i.p??'')}"><button type="button" data-rmrow aria-label="移除">✕</button></div>`;
+const irow=(i={})=>`<div class="irow"><select aria-label="香材">${mOpts(i.m)}</select><input type="number" min="0" step="0.1" inputmode="decimal" placeholder="滴數" aria-label="滴數" value="${esc(i.p??'')}"><button type="button" data-rmrow aria-label="移除">✕</button></div>`;
 const F=(l,n,v,t='text',x='')=>`<label class="f"><span>${l}</span><input name="${n}" type="${t}" value="${esc(v??'')}" ${x}></label>`;
 const SEL=(l,n,v,opts)=>`<label class="f"><span>${l}</span><select name="${n}">${opts.map(o=>{const [a,b]=Array.isArray(o)?o:[o,o];return `<option value="${esc(a)}"${String(a)===String(v??'')?' selected':''}>${esc(b)}</option>`}).join('')}</select></label>`;
 const TA=(l,n,v)=>`<label class="f wide"><span>${l}</span><textarea name="${n}" rows="2">${esc(v??'')}</textarea></label>`;
@@ -355,9 +360,9 @@ function readFormula(base){const fd=Object.fromEntries(new FormData($('#df')));c
 
 function editFormula(f){const isNew=!f;f=f||{id:uid(),name:'',kind:'淡香精 EDP',conc:18,volume:30,made:today(),aging:28,status:FST[0],items:[{},{},{}]};
   const ords=[['','（不是委託）']].concat(S.orders.filter(o=>!['取消'].includes(o.status)).map(o=>[o.id,(o.customer||'客人')+(o.due?' · '+md(o.due):'')]));
-  const body=`<div class="dgrid">${F('配方名稱','name',f.name,'text','placeholder="例如：雨後茉莉"')}${SEL('類型','kind',f.kind,Object.keys(KINDS))}${F('香精濃度 %','conc',f.conc,'number','step="0.5" min="0" max="100"')}${F('總容量 ml','volume',f.volume,'number','step="1" min="0"')}
+  const body=`<div class="dgrid">${F('配方名稱','name',f.name,'text','placeholder="例如：雨後茉莉"')}${SEL('類型','kind',f.kind,Object.keys(KINDS))}${F('目標濃度 %','conc',f.conc,'number','step="0.5" min="0" max="100"')}${F('總容量 ml','volume',f.volume,'number','step="1" min="0"')}
     ${F('調製日期','made',f.made,'date')}${F('熟成天數','aging',f.aging,'number','min="0"')}${SEL('狀態','status',f.status,FST)}${SEL('評分','rating',f.rating,[['','—'],['1','★'],['2','★★'],['3','★★★'],['4','★★★★'],['5','★★★★★']])}${SEL('對應委託','orderId',f.orderId,ords)}</div>
-    <div class="two"><div><h3>香材與份量</h3><p class="small mute">份量填「份」或「滴」都可以，只看彼此比例。</p>${S.materials.length?'':'<p class="small" style="color:var(--warn)">香材庫還是空的，先到「香材庫」新增香材。</p>'}<div id="items">${(f.items&&f.items.length?f.items:[{}]).map(irow).join('')}</div><button type="button" data-addrow>＋ 加一種香材</button><div id="calcOut"></div></div>
+    <div class="two"><div><h3>香材與滴數</h3><p class="small mute">每種香材填實際要加的滴數。</p>${S.materials.length?'':'<p class="small" style="color:var(--warn)">香材庫還是空的，先到「香材庫」新增香材。</p>'}<div id="items">${(f.items&&f.items.length?f.items:[{}]).map(irow).join('')}</div><button type="button" data-addrow>＋ 加一種香材</button><div id="calcOut"></div></div>
     <div><h3>香調金字塔</h3><div id="pyrOut"></div></div></div>
     <h3 style="margin-top:20px">試香紀錄</h3><div class="dgrid" style="margin-top:8px">${TA('噴上 1 小時','h1',f.h1)}${TA('4 小時後','h4',f.h4)}${TA('隔天','d1',f.d1)}${TA('筆記／微調方向','notes',f.notes)}</div>
     <p style="margin-top:12px"><button type="button" data-act="batch">做好一瓶：依此配方扣除香材庫存</button></p>`;
