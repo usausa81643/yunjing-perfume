@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>雲境香氛研究室｜工作室（科技感預覽）</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f7f5f1" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1c1618" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="雲境工作室">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 溫柔、精緻，像私人調香室的手帳
+   IDEA: 調香師的香調金字塔與一排排標籤瓶
+   PICTURE: 熟成看板（瓶子在架上往前移）與每支配方的前中後調金字塔
+   COLOUR+TYPE: 深梅紫主色、霧紫底、琥珀點綴；Noto Serif TC 標題＋Noto Sans TC 內文
+   LAYOUT: 梅紫頂欄＋分頁，工作區卡片；手機單欄 */
+:root{color-scheme:light dark;--bg:#f7f5f1;--card:#fffdf9;--ink:#3b2b2c;--mute:#87716f;--plum:#efe5e1;--plum2:#a5585c;--onplum:#fff;--mist:#f1e7e4;--line:#e6d8d4;--gold:#b0700f;--top:#f0c75e;--mid:#e09aa6;--base:#9a6a55;--ok:#2f7442;--warn:#b3412f}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1618;--card:#261e20;--ink:#f3e7e5;--mute:#bba6a4;--plum:#2a2023;--plum2:#e3a6a9;--onplum:#2a1517;--mist:#2d2224;--line:#43332f;--gold:#f0b45a;--top:#d9a93a;--mid:#c27688;--base:#a8735b;--ok:#7fc493;--warn:#f08a76}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.15;text-wrap:balance;margin:0;font-weight:700}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:22px}h3{font-size:17px}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.mute{color:var(--mute)}.small{font-size:13px}
+button,.btn{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.pri{background:var(--plum2);border-color:var(--plum2);color:var(--onplum)}.ghost{background:transparent}.danger{color:var(--warn);background:transparent}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+textarea{resize:vertical}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-view="home">
+
+<style>
+.top{background:var(--plum);color:var(--ink)}
+.top .in{max-width:1240px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) max(4vw,16px) 0;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.brand{margin-right:auto;display:flex;align-items:center}.brand .logo{height:clamp(40px,6vw,52px);width:auto;display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.pill{font-size:13px;padding:4px 12px;border-radius:999px;background:var(--card);color:var(--mute);border:1px solid var(--line)}
+.pill.warn{background:#f0b45a;color:#3b2b2c;border-color:#f0b45a}
+.top .set{background:transparent}
+nav{width:100%;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:var(--mute);text-decoration:none;padding:12px 16px;border-radius:12px 12px 0 0;font-weight:500}
+nav a[aria-current=page]{background:var(--bg);color:var(--plum2)}
+body[data-view=order] .studio{display:none}
+</style>
+<header class="top studio">
+  <div class="in">
+    <div class="brand"><span class="sr" id="shopName">雲境香氛研究室</span><picture><source srcset="logo-wide-light.png" media="(prefers-color-scheme: dark)"><img src="logo-wide.png" alt="雲境香氛研究室 Yunjing Fragrance Lab" class="logo"></picture></div>
+    <span id="sync" class="pill">連線中…</span>
+    <button class="set" data-act="settings">設定</button>
+    <nav aria-label="主要分頁">
+      <a href="#home">調香台</a><a href="#formulas">配方</a><a href="#materials">香材庫</a><a href="#orders">委託單</a><a href="#calendar">行事曆</a><a href="tech-index.html" target="_blank" rel="noopener">客人填單頁 ↗</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+.head{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin-bottom:18px}.head h1{margin-right:auto}
+.board{display:grid;grid-template-columns:repeat(4,minmax(230px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px}
+.col{background:var(--mist);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:220px}
+.col h3{display:flex;justify-content:space-between;font-size:16px}
+.fc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;border-top:4px solid var(--mid)}
+.fc.ready{border-top-color:var(--gold)}
+.lnk{all:unset;cursor:pointer;font-weight:700;display:block}.lnk:focus-visible{outline:2px solid var(--gold)}
+.meta{font-size:13px;color:var(--mute)}
+.bar{height:6px;background:var(--mist);border-radius:6px;margin:8px 0 4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+.mv{display:flex;gap:6px;margin-top:8px}.mv button{min-height:36px;padding:0 12px;font-size:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px;margin-top:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card ul{list-style:none;margin:10px 0 0;padding:0}.card li{padding:8px 0;border-top:1px solid var(--line)}
+.empty{color:var(--mute);font-size:14px;padding:8px 0}
+.nostags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.nostags .tag{border:1px solid var(--line);cursor:pointer;font:inherit;font-size:13px;min-height:30px;padding:2px 10px;color:var(--ink)}
+.tag{display:inline-block;font-size:13px;padding:1px 10px;border-radius:999px;background:var(--mist);white-space:nowrap}
+.tag.warn{background:var(--warn);color:#fff}.tag.gold{background:var(--gold);color:#fff}
+</style>
+<main>
+<section id="v-home" class="view wrap">
+  <div class="head"><h1 id="hello">今天的調香台</h1><button class="pri" data-new="formulas">＋ 新配方</button></div>
+  <div class="board" id="board"></div>
+  <div class="cols">
+    <div class="card"><h3>即將交件</h3><ul id="dueList"></ul></div>
+    <div class="card"><h3>熟成完成，可以試香</h3><ul id="readyList"></ul></div>
+    <div class="card"><h3>香材快用完</h3><ul id="lowList"></ul></div>
+    <div class="card"><h3>接下來的活動</h3><ul id="evList"></ul></div>
+  </div>
+</section>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.tools input{flex:1 1 220px;width:auto}.tools select{flex:0 1 180px;width:auto}
+.tools #ms{flex:0 1 240px}
+@media(max-width:600px){.tools select{flex:1 1 calc(50% - 4px)}.tools #ms{flex-basis:100%}}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.fcard{text-align:left;white-space:normal;border-radius:16px;padding:16px;min-height:0;display:block;width:100%}
+.fcard .row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.stars{color:var(--gold);letter-spacing:2px}
+.notes3{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.n-前調{background:color-mix(in srgb,var(--top) 35%,transparent)}.n-中調{background:color-mix(in srgb,var(--mid) 35%,transparent)}.n-後調{background:color-mix(in srgb,var(--base) 35%,transparent)}
+</style>
+<section id="v-formulas" class="view wrap" hidden>
+  <div class="head"><h1>配方</h1><button class="pri" data-new="formulas">＋ 新配方</button></div>
+  <div class="tools"><input id="fq" type="search" placeholder="搜尋配方或香材名稱"><select id="fs"><option value="">全部狀態</option></select></div>
+  <div class="fgrid" id="fList"></div>
+</section>
+
+<style>
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:500;background:var(--mist)}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--mist)}
+.low td:nth-child(5){color:var(--warn);font-weight:700}
+@media(max-width:600px){#mBody tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:12px 14px}#mBody td{display:block;padding:0;border:0}#mBody td::before{content:none}#mBody td:empty{display:none}#mBody td:nth-child(3),#mBody td.n,#mBody td:nth-child(7){font-size:13px;color:var(--mute)}#mBody td:nth-child(4){flex-basis:100%;font-size:14px;color:var(--mute)}#mBody td.empty{flex-basis:100%}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-6.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+</style>
+<section id="v-materials" class="view wrap" hidden>
+  <div class="head"><h1>香材庫</h1><span class="mute small" id="mCount"></span><button data-act="bulkdesc">批次更新描述</button><button class="pri" data-new="materials">＋ 新香材</button></div>
+  <div class="tools"><input id="mq" type="search" placeholder="搜尋名稱、氣味、供應商"><select id="mt"><option value="">全部調性</option></select><select id="mf"><option value="">全部香調分類</option></select><select id="ms" aria-label="供應商"><option value="">全部供應商</option></select></div>
+  <table class="stack"><thead><tr><th>名稱</th><th>調性</th><th>香調分類</th><th>氣味描述</th><th class="n">庫存</th><th class="n">成本/ml</th><th>供應商</th></tr></thead><tbody id="mBody"></tbody></table>
+</section>
+
+<style>
+.sum{display:flex;flex-wrap:wrap;gap:8px 28px;margin-bottom:16px}.sum b{font-family:"Noto Serif TC",serif;font-size:26px;display:block;line-height:1.2}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}.chips button{min-height:38px;font-size:14px;flex:none}.chips button[aria-pressed=true]{background:var(--plum2);color:var(--onplum);border-color:var(--plum2)}
+.olist{display:grid;gap:12px}
+.oc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;border-left:5px solid var(--mid)}
+.oc.late{border-left-color:var(--warn)}.oc.done{border-left-color:var(--ok);opacity:.85}
+.oc .side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}.oc .side select{width:auto;min-height:40px;padding:6px 10px;font-size:15px}
+.oc .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}.oc .acts button{min-height:38px;font-size:14px}
+@media(max-width:600px){.oc{grid-template-columns:1fr}.oc .side{align-items:flex-start}}
+</style>
+<section id="v-orders" class="view wrap" hidden>
+  <div class="head"><h1>委託單</h1><button data-act="paste">匯入客人委託</button><button class="pri" data-new="orders">＋ 新委託</button></div>
+  <div class="sum" id="oSum"></div>
+  <div class="chips" id="oChips"></div>
+  <div class="olist" id="oList"></div>
+</section>
+
+<style>
+.calbar{display:flex;align-items:center;gap:8px;margin-bottom:12px}.calbar h2{margin-right:auto}
+.wk,.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.wk div{text-align:center;font-size:13px;color:var(--mute)}
+.day{all:unset;box-sizing:border-box;cursor:pointer;min-height:92px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;font-size:13px;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.day:focus-visible{outline:2px solid var(--gold)}.day.pad{visibility:hidden}.day.today{border-color:var(--gold);border-width:2px}.day.sel{background:var(--mist)}
+.day .d{font-weight:700}.ev{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:4px;padding:0 4px;font-size:12px}
+.k-event{background:color-mix(in srgb,var(--plum2) 22%,transparent)}.k-due{background:color-mix(in srgb,var(--warn) 25%,transparent)}.k-ready{background:color-mix(in srgb,var(--gold) 28%,transparent)}
+.dots{display:none;gap:3px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--plum2)}
+@media(max-width:600px){.day{min-height:52px}.day .ev{display:none}.dots{display:flex}}
+</style>
+<section id="v-calendar" class="view wrap" hidden>
+  <div class="head"><h1>行事曆</h1><button class="pri" data-new="events">＋ 新活動</button></div>
+  <div class="calbar"><h2 id="calTitle"></h2><button data-cal="-1" aria-label="上個月">‹</button><button data-cal="0">本月</button><button data-cal="1" aria-label="下個月">›</button></div>
+  <div class="wk"><div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div></div>
+  <div class="cal" id="cal"></div>
+  <div class="card" style="margin-top:16px"><h3 id="dayTitle"></h3><ul id="dayList"></ul></div>
+</section>
+
+<style>
+.hero{background:var(--plum);color:#fbeef7;padding:clamp(28px,5vw,56px) max(5vw,16px) 40px}
+.hero .in{max-width:680px;margin:0 auto}.hero p{opacity:.85;margin:10px 0 0}
+.oform{max-width:680px;margin:0 auto;padding:24px max(4vw,16px) 56px}
+.f{display:flex;flex-direction:column;gap:4px}.f>span{font-size:14px;font-weight:500}.f.wide{grid-column:1/-1}
+.ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px}
+.checks{display:flex;flex-wrap:wrap;gap:6px}.checks label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:var(--card);font-size:15px;cursor:pointer}
+.checks input{width:18px;height:18px;margin:0;accent-color:var(--plum2)}
+.out{margin-top:20px;background:var(--mist);border-radius:16px;padding:18px}.out pre{white-space:pre-wrap;font:15px/1.7 "Noto Sans TC",sans-serif;margin:10px 0}
+.ig{display:inline-flex;align-items:center;margin-top:16px;color:#fbeef7;border-color:rgb(255 255 255/.4);background:transparent;text-decoration:none}.back{display:none;margin-top:14px}body.can-edit .back{display:inline-flex;align-items:center}
+</style>
+</main>
+
+<style>
+dialog{width:min(900px,calc(100vw - 20px));max-height:calc(100dvh - 20px);border:0;border-radius:18px;padding:0;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(25 8 22/.55)}
+#df{padding:20px clamp(16px,3vw,28px)}
+.dh{display:flex;align-items:center;gap:10px;margin-bottom:16px}.dh h2{margin-right:auto}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px}
+.dfoot{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;position:sticky;bottom:-20px;background:var(--bg);padding:12px 0}.dfoot .sp{flex:1}
+.buybox{background:var(--mist);border-radius:14px;padding:12px 14px}.buyrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:6px;margin:4px 0}
+.buybtn{border-color:var(--plum2);color:var(--plum2);background:var(--card)}
+.buylog{list-style:none;margin:6px 0 0;padding:0;font-size:14px}.buylog li{padding:6px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;border-top:1px solid var(--line)}.buylog li:first-child{border-top:0}
+.bacts{display:flex;gap:6px}.mini{min-height:34px;padding:0 12px;font-size:13px}
+.bedit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}.bedit input{padding:8px 10px}.bedit .bacts{grid-column:1/-1;justify-content:flex-end}
+@media(max-width:600px){.bedit{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.buyrow{grid-template-columns:1fr 1fr}.buyrow button{grid-column:1/-1}}
+.irow{display:grid;grid-template-columns:minmax(0,1fr) 110px 44px;gap:6px;margin-bottom:6px}.irow button{padding:0}
+.calc{margin-top:8px;font-size:14px}.calc td:first-child{white-space:nowrap}
+@media(max-width:600px){.calc .fx{display:none}}.calc td,.calc th{padding:6px 8px}
+.dedu{display:flex;gap:10px;align-items:flex-start;margin-top:16px;padding:12px 14px;border-radius:14px;background:var(--mist);font-size:14px;cursor:pointer}.dedu input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--plum2)}
+.pyr{display:grid;gap:2px;margin-top:6px}.tier{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;align-items:center}
+.shape{height:62px;display:grid;place-items:center;font-size:13px;font-weight:700;color:#2a1a28}
+.s0{background:var(--top);clip-path:polygon(50% 0,66.7% 100%,33.3% 100%)}.s1{background:var(--mid);clip-path:polygon(33.3% 0,66.7% 0,83.3% 100%,16.7% 100%)}.s2{background:var(--base);clip-path:polygon(16.7% 0,83.3% 0,100% 100%,0 100%);color:#fff}
+.s0 span{padding-top:26px}.tier .lst{font-size:14px}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;margin-top:16px}
+@media(max-width:760px){.two{grid-template-columns:1fr}.tier{grid-template-columns:100px minmax(0,1fr)}}
+#gate{position:fixed;inset:0;z-index:8;background:var(--plum);display:grid;place-items:center;padding:20px}#gate[hidden]{display:none}.gbox{background:var(--bg);border-radius:20px;padding:32px 24px;max-width:420px;width:100%;text-align:center;display:grid;gap:14px}.gbox .logo{width:min(300px,70vw);height:auto;display:block;margin:0 auto 4px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;z-index:9;transition:opacity .3s;opacity:0;pointer-events:none}.toast.on{opacity:1}
+</style>
+<div id="gate" hidden><div class="gbox"><h1 class="sr">雲境香氛研究室</h1><picture><source srcset="logo-stack-light.png" media="(prefers-color-scheme: dark)"><img src="logo-stack.png" alt="雲境香氛研究室 Yunjing Fragrance Lab" class="logo"></picture><p class="mute">工作室：香材 · 配方 · 熟成 · 委託</p><button class="pri" id="gLogin" data-act="login">用 Google 帳號登入</button><button id="gLogout" data-act="logout" hidden>換一個帳號</button><p id="gateMsg" class="small" style="min-height:1.6em"></p></div></div>
+<dialog id="dlg"></dialog><span id="who" hidden></span>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,onAuthStateChanged,signInWithPopup,signInWithRedirect,GoogleAuthProvider,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {firebaseConfig} from './firebase-config.js';
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const pd=s=>{const [y,m,d]=String(s||'').split('-').map(Number);return y&&m&&d?new Date(y,m-1,d):null};
+const addDays=(s,n)=>{const d=pd(s);if(!d)return '';d.setDate(d.getDate()+Number(n||0));return ymd(d)};
+const diff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const money=n=>'NT$'+Math.round(num(n)).toLocaleString('zh-TW');
+const fix=(n,d=1)=>(Math.round(n*10**d)/10**d).toString();
+const md=s=>{const d=pd(s);return d?(d.getMonth()+1)+'/'+d.getDate():''};
+const byName=(a,b)=>String(a.name||'').localeCompare(String(b.name||''),'zh-Hant');
+
+const TIERS=['前調','中調','後調'];
+const FAMS=['花香調','果香調','木質調','茶香調','草本調','辛香調','麝香調','海洋調'];
+const FAM_RENAME={'草本與綠意調':'草本調','麝香與琥珀調':'麝香調','水生與特殊氣息':'海洋調'};
+const famI=f=>{const i=FAMS.indexOf(f);return i<0?99:i};
+const KINDS={'織物香氛':15,'古龍水 EDC':4,'淡香水 EDT':10,'淡香精 EDP':18,'香精 Parfum':25,'滾珠精油':5,'擴香':20,'固體香膏':15};
+const FST=['浸泡熟成中','待試香','微調中','完成'];
+const OST=['詢問中','已報價','已付訂金','調製中','熟成中','已出貨','已完成','取消'];
+const OFF=['已出貨','已完成','取消'];
+const ETYPES=['市集','展覽','課程','採購','其他'];
+const DEF={shop:'雲境香氛研究室',contact:'按「複製委託單」後，私訊到 Instagram @yunjing_0714 就完成囉。',dpm:20,formUrl:''};
+
+const S={materials:[],formulas:[],orders:[],events:[],settings:[]};
+
+const cfg=k=>{const s=S.settings.find(x=>x.id==='main')||{};const v=s[k];return v===undefined||v===''?DEF[k]:v};
+const mat=id=>S.materials.find(m=>m.id===id);
+
+/* ---------- 儲存：Firebase（Google 登入＋Firestore 雲端同步） ---------- */
+const READY=firebaseConfig&&firebaseConfig.apiKey&&!/YOUR|貼上/.test(firebaseConfig.apiKey);
+let app,auth,fs,unsubs=[];
+if(READY){app=initializeApp(firebaseConfig);auth=getAuth(app);
+  try{fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){fs=getFirestore(app)}}
+async function put(c,o){o.updated=Date.now();const i=S[c].findIndex(x=>x.id===o.id);if(i>=0)S[c][i]=o;else S[c].push(o);render();
+  try{const {id,...rest}=o;await setDoc(doc(fs,c,id),JSON.parse(JSON.stringify(rest)))}catch(e){toast('儲存失敗：'+(e.code||e.message||''))}}
+async function del(c,id){S[c]=S[c].filter(x=>x.id!==id);render();
+  try{await deleteDoc(doc(fs,c,id))}catch(e){toast('刪除失敗：'+(e.code||''))}}
+function setSync(t,w){const s=$('#sync');s.textContent=t;s.className='pill'+(w?' warn':'');s.title=w?'目前離線，恢復連線後會自動上傳':'資料已同步，電腦與手機都看得到'}
+function gate(state,msg){const g=$('#gate');g.hidden=!state;if(!state)return;
+  $('#gateMsg').textContent=msg||'';$('#gLogin').hidden=state!=='login';$('#gLogout').hidden=state!=='denied'}
+const loaded={};
+function startSync(){stopSync();for(const k in S){S[k]=[];loaded[k]=false;unsubs.push(onSnapshot(collection(fs,k),{includeMetadataChanges:true},snap=>{
+    S[k]=snap.docs.map(x=>({...x.data(),id:x.id}));setSync(snap.metadata.fromCache?'離線中':'已同步',snap.metadata.fromCache);if(!snap.metadata.fromCache){loaded[k]=true;if(k==='materials')for(const m of S.materials)if(FAM_RENAME[m.family])put('materials',{...m,family:FAM_RENAME[m.family]});if(k==='materials'||k==='settings')pubCatalog();if(k==='formulas')autoMove()}render()},
+    err=>{if(err.code==='permission-denied'){stopSync();gate('denied','這個 Google 帳號（'+(auth.currentUser?.email||'')+'）沒有工作室的權限。請換成被加入的帳號登入。')}else setSync('讀取失敗',1)}))}}
+function stopSync(){unsubs.forEach(u=>u());unsubs=[]}
+let provider;
+function login(){provider=provider||new GoogleAuthProvider();$('#gateMsg').textContent='登入中…';
+  signInWithPopup(auth,provider).catch(e=>{if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request'].includes(e.code))signInWithRedirect(auth,provider);else $('#gateMsg').textContent=e.code==='auth/popup-closed-by-user'?'':'登入失敗：'+(e.code||e.message)})}
+function connect(){route();
+  if(!READY){gate('setup','尚未設定 Firebase：請依照 README 把專案設定貼進 firebase-config.js。');return}
+  onAuthStateChanged(auth,u=>{if(u){gate(null);$('#who').textContent=u.email||'';setSync('同步中…');startSync()}else{stopSync();for(const k in S)S[k]=[];gate('login','')}})}
+function exportData(){const data={exported:new Date().toISOString()};for(const k in S)data[k]=S[k];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));a.download='雲境備份-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+async function importData(file){try{const data=JSON.parse(await file.text());let n=0;
+  for(const k of ['materials','formulas','orders','events','settings'])for(const o of (data[k]||[]))if(o&&o.id){await put(k,{...o});n++}toast('已匯入 '+n+' 筆資料')}catch(e){toast('匯入失敗：檔案格式不對')}}
+const YJ={'花香調':[['橙花','前調'],['玫瑰','中調'],['茶玫瑰','中調'],['芍藥','中調'],['風信子','中調'],['薰衣草','中調']],
+  '果香調':[['水蜜桃','前調'],['梨子','前調'],['黑莓','前調'],['漿果','前調'],['佛手柑','前調']],
+  '木質調':[['沉香','後調'],['愈創木','後調'],['雪松','後調'],['白木','後調'],['岩蘭草','後調']],
+  '茶香調':[['伯爵茶','中調'],['白茶','中調'],['烏龍茶','中調']],
+  '草本調':[['羅勒','前調'],['薄荷葉','前調'],['艾草','中調'],['幸運草','中調'],['番茄藤','前調'],['乾草','中調']],
+  '辛香調':[['粉紅胡椒','前調'],['丁香','中調']],
+  '麝香調':[['白麝香','後調'],['白琥珀','後調'],['龍涎香','後調'],['羊絨香','後調']],
+  '海洋調':[['海洋植物','前調']]};
+async function seedMaterials(){let n=0;const have=new Set(S.materials.map(m=>String(m.name).trim()));
+  for(const fam of FAMS)for(const [name,tier] of YJ[fam]){if(have.has(name))continue;await put('materials',{id:uid(),name,tier,family:fam,desc:'',stock:'',cost:'',supplier:'',show:'1'});n++}
+  toast(n?`已加入 ${n} 種雲境香材`:'雲境香材清單都已經在香材庫裡了')}
+/* 把要給客人選的香材清單，同步到公開的 settings/main.catalog，客人填單頁會讀這份 */
+const REP_DEFAULT={'花香調':'玫瑰','果香調':'水蜜桃','木質調':'雪松','茶香調':'伯爵茶','草本調':'薄荷葉','辛香調':'粉紅胡椒','麝香調':'白麝香','海洋調':'海洋植物'};
+/* 每個香調的代表香材：有勾「代表香材」的優先，否則用預設，再不然取第一個 */
+function repOf(f){const ms=S.materials.filter(m=>m.family===f);if(!ms.length)return null;
+  return ms.find(m=>m.rep==='1')||ms.find(m=>m.name===REP_DEFAULT[f])||ms.slice().sort(byName)[0]}
+function pubCatalog(){if(!loaded.materials||!loaded.settings)return;
+  const groups=FAMS.map(f=>[f,repOf(f)]).filter(g=>g[1]).map(([f,m])=>[f,[String(m.name)]]);
+  const js=JSON.stringify(groups),cur=S.settings.find(x=>x.id==='main')||{id:'main'};if(cur.catalog!==js)put('settings',{...cur,catalog:js})}
+
+/* ---------- 路由 ---------- */
+const VIEWS=['home','formulas','materials','orders','calendar'];
+function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v='home';
+  document.body.dataset.view=v;
+  for(const s of document.querySelectorAll('.view'))s.hidden=s.id!=='v-'+v;
+  for(const a of document.querySelectorAll('nav a'))a.setAttribute('aria-current',a.hash==='#'+v?'page':'false');
+  render()}
+addEventListener('hashchange',route);
+function render(){const v=document.body.dataset.view;$('#shopName').textContent=cfg('shop');
+  ({home:rHome,formulas:rFormulas,materials:rMaterials,orders:rOrders,calendar:rCal})[v]?.()}
+
+/* ---------- 調香台 ---------- */
+/* 庫存提醒：有自訂門檻用自訂，否則用「總量」的 1/3；總量＝最近一次進貨後的庫存，或手動填過的最高庫存 */
+const hasStock=m=>m.stock!=null&&String(m.stock).trim()!=='';
+const fullOf=m=>num(m.full)||num(m.buyVol)||0;
+const alertOf=m=>{if(m.alert!=null&&String(m.alert).trim()!=='')return num(m.alert);const f=fullOf(m);return f?Math.round(f/3*10)/10:5};
+const isLow=m=>hasStock(m)&&num(m.stock)<=alertOf(m);
+/* 熟成天數到了，自動從「浸泡熟成中」移到「待試香」；每個調製日期只自動移一次，她手動移回去就不會再被移走 */
+function autoMove(){if(!loaded.formulas)return;const t=today();
+  for(const f of S.formulas)if(f.status==='浸泡熟成中'&&f.made&&readyDate(f)<=t&&f.autoMoved!==f.made)put('formulas',{...f,status:'待試香',autoMoved:f.made})}
+setInterval(()=>{try{autoMove()}catch(e){}},30*60*1000);
+const readyDate=f=>f.made?addDays(f.made,f.aging||0):'';
+function fcard(f){const aged=f.made?Math.max(0,diff(f.made,today())):0;const ag=num(f.aging);const pct=ag?Math.min(100,aged/ag*100):100;const rd=readyDate(f);const ready=f.status==='浸泡熟成中'&&rd&&rd<=today();
+  return `<article class="fc${ready?' ready':''}"><button class="lnk" data-edit="formulas" data-id="${esc(f.id)}">${esc(f.name||'未命名配方')}</button>
+  <div class="meta">${esc(f.kind||'')}${f.volume?' · '+esc(f.volume)+'ml':''}${f.orderId&&S.orders.find(o=>o.id===f.orderId)?' · 委託：'+esc(S.orders.find(o=>o.id===f.orderId).customer):''}</div>
+  ${f.status==='浸泡熟成中'&&f.made?`<div class="bar"><i style="width:${pct.toFixed(0)}%"></i></div><div class="meta">熟成 ${aged} / ${ag} 天${ag===3?'（冷藏）':''}${ready?' · <b style="color:var(--gold)">可以試香了</b>':' · '+md(rd)+' 可試香'}</div>`:''}
+  <div class="mv">${FST.indexOf(f.status)>0?`<button data-mv="${esc(f.id)}" data-d="-1" aria-label="移到上一欄">←</button>`:''}${FST.indexOf(f.status)<FST.length-1?`<button data-mv="${esc(f.id)}" data-d="1" aria-label="移到下一欄">→</button>`:''}</div></article>`}
+function li(html){return `<li>${html}</li>`}
+function rHome(){const d=new Date();$('#hello').textContent=`今天的調香台 · ${d.getMonth()+1}月${d.getDate()}日`;
+  $('#board').innerHTML=FST.map(st=>{const fs=S.formulas.filter(f=>(f.status||FST[0])===st).sort((a,b)=>String(readyDate(a)).localeCompare(String(readyDate(b))));
+    return `<div class="col"><h3>${st}<span class="meta">${fs.length}</span></h3>${fs.map(fcard).join('')||'<div class="empty">'+(st===FST[0]?'還沒有正在熟成的香水，按「＋ 新配方」開始':'—')+'</div>'}</div>`}).join('');
+  const t=today();
+  const due=S.orders.filter(o=>o.due&&!OFF.includes(o.status)&&diff(t,o.due)<=14).sort((a,b)=>a.due.localeCompare(b.due));
+  $('#dueList').innerHTML=due.map(o=>{const n=diff(t,o.due);return li(`<button class="lnk" data-edit="orders" data-id="${esc(o.id)}">${esc(o.customer||'客人')}</button><span class="meta">${esc(o.product||'')} · ${md(o.due)} </span>${n<0?'<span class="tag warn">逾期 '+(-n)+' 天</span>':n===0?'<span class="tag gold">今天</span>':'<span class="tag">剩 '+n+' 天</span>'}`)}).join('')||'<li class="empty">兩週內沒有要交的委託</li>';
+  const rd=S.formulas.filter(f=>f.status==='待試香'||(f.status==='浸泡熟成中'&&readyDate(f)&&readyDate(f)<=t)).sort((a,b)=>String(readyDate(a)).localeCompare(String(readyDate(b))));
+  $('#readyList').innerHTML=rd.map(f=>li(`<button class="lnk" data-edit="formulas" data-id="${esc(f.id)}">${esc(f.name)}</button><span class="meta">${f.made?md(readyDate(f))+' 熟成完成':'待試香'}</span>`)).join('')||'<li class="empty">目前沒有</li>';
+  const low=S.materials.filter(isLow).sort((a,b)=>num(a.stock)/(alertOf(a)||1)-num(b.stock)/(alertOf(b)||1)),noStock=S.materials.filter(m=>!hasStock(m)).sort(byName);
+  $('#lowList').innerHTML=(low.map(m=>li(`<button class="lnk" data-edit="materials" data-id="${esc(m.id)}">${esc(m.name)}</button><span class="meta">剩 ${fix(num(m.stock))} ml（${fix(alertOf(m))} ml 以下提醒）${m.supplier?' · '+esc(m.supplier):''}</span>`)).join('')||'<li class="empty">庫存都還夠</li>')
+    +(noStock.length?`<li class="nost"><span class="meta">還沒填庫存（${noStock.length}）</span><div class="nostags">${noStock.map(m=>`<button class="tag" data-edit="materials" data-id="${esc(m.id)}">${esc(m.name)}</button>`).join('')}</div></li>`:'');
+  const ev=S.events.filter(e=>e.date>=t&&diff(t,e.date)<=45).sort((a,b)=>a.date.localeCompare(b.date));
+  $('#evList').innerHTML=ev.map(e=>li(`<button class="lnk" data-edit="events" data-id="${esc(e.id)}">${esc(e.title)}</button><span class="meta">${md(e.date)} · ${esc(e.type||'')}</span>`)).join('')||'<li class="empty">45 天內沒有活動</li>'}
+
+/* ---------- 配方 ---------- */
+$('#fs').innerHTML+=FST.map(s=>`<option>${s}</option>`).join('');
+function rFormulas(){const q=$('#fq').value.trim().toLowerCase(),st=$('#fs').value;
+  const fs=S.formulas.filter(f=>(!st||f.status===st)&&(!q||(f.name+' '+(f.items||[]).map(i=>mat(i.m)?.name||'').join(' ')).toLowerCase().includes(q))).sort((a,b)=>(b.updated||0)-(a.updated||0));
+  $('#fList').innerHTML=fs.map(f=>{const c=calc(f);return `<button class="card fcard" data-edit="formulas" data-id="${esc(f.id)}"><div class="row"><h3>${esc(f.name||'未命名配方')}</h3><span class="tag">${esc(f.status||FST[0])}</span></div>
+    <div class="meta">${esc(f.kind||'')} · ${esc(f.conc||0)}% · ${esc(f.volume||0)}ml${f.made?' · '+md(f.made)+' 調製':''}${c.cost?' · 成本 '+money(c.cost):''}</div>
+    ${num(f.rating)?`<div class="stars" aria-label="${num(f.rating)} 顆星">${'★'.repeat(num(f.rating))}</div>`:''}
+    <div class="notes3">${c.rows.map(r=>`<span class="tag n-${esc(r.m.tier||'中調')}">${esc(r.m.name)} ${fix(r.drops)} 滴</span>`).join('')}</div></button>`}).join('')||'<p class="empty">還沒有配方。按「＋ 新配方」寫下第一支。</p>'}
+$('#fq').addEventListener('input',rFormulas);$('#fs').addEventListener('change',rFormulas);
+
+/* 依筆記算法：香精量＝總容量×濃度；基底＝總容量−香精量；每種香材 ml＝滴數÷總滴數×香精量（取到小數第二位，四捨五入）
+   滴數可以寫成 3+3+1（分次加的滴數），會自動加總 */
+const dropsOf=v=>String(v??'').split(/[+＋\s,，、]+/).reduce((a,x)=>a+num(x),0);
+const t2=x=>Math.round(x*100+1e-9)/100;
+function calc(f){const dpm=num(cfg('dpm'))||20,vol=num(f.volume),conc=num(f.conc),oil=vol*conc/100;
+  const items=(f.items||[]).filter(i=>i.m&&dropsOf(i.p)>0),sum=items.reduce((a,i)=>a+dropsOf(i.p),0);
+  const rows=items.map(i=>{const m=mat(i.m)||{name:'（已刪除的香材）',tier:'中調'};const drops=dropsOf(i.p),share=sum?drops/sum:0,ml=t2(share*oil);return {m,raw:String(i.p),drops,share,ml,cost:ml*num(m.cost)}});
+  return {rows,drops:sum,oil,vol,conc,alc:Math.max(0,vol-oil),cost:rows.reduce((a,r)=>a+r.cost,0),dpm}}
+function calcHTML(c){if(!c.rows.length)return '<p class="empty">加入香材和滴數後，這裡會依比例算出每種香材要幾 ml，以及香精和基底的量。</p>';
+  const r2=x=>(Math.round(x*100)/100).toString();
+  return `<p class="small" style="margin:0 0 8px"><b>香精 ${r2(c.oil)} ml</b>（${c.vol} ml × ${c.conc}%）　<b>基底 ${r2(c.alc)} ml</b></p>
+  <table class="calc"><thead><tr><th>香材</th><th class="n">滴數</th><th class="fx">算式</th><th class="n">ml</th><th class="n">成本</th></tr></thead><tbody>${c.rows.map(r=>`<tr><td>${esc(r.m.name)}</td><td class="n">${/[+＋\s,，、]/.test(r.raw.trim())?`<span class="mute">${esc(r.raw.trim())}＝</span>`:''}${fix(r.drops)}</td><td class="mute fx">${fix(r.drops)}÷${fix(c.drops)}×${r2(c.oil)}</td><td class="n"><b>${r.ml.toFixed(2)}</b></td><td class="n">${money(r.cost)}</td></tr>`).join('')}
+  <tr><td><b>合計</b></td><td class="n"><b>${fix(c.drops)}</b></td><td class="fx"></td><td class="n"><b>${r2(c.rows.reduce((a,r)=>a+r.ml,0))}</b></td><td class="n"><b>${money(c.cost)}</b></td></tr></tbody></table>
+  <p class="small mute">ml 取到小數第二位（四捨五入），所以合計可能和香精量差 0.01～0.02 ml。</p>`}
+function pyrHTML(c){return `<div class="pyr">${TIERS.map((t,i)=>{const rs=c.rows.filter(r=>(r.m.tier||'中調')===t);const sh=rs.reduce((a,r)=>a+r.share,0);
+  return `<div class="tier"><div class="shape s${i}"><span>${t}</span></div><div class="lst"><b>${t} ${fix(sh*100,0)}%</b><br>${rs.map(r=>esc(r.m.name)+' '+fix(r.share*100,0)+'%').join('、')||'<span class="mute">—</span>'}</div></div>`}).join('')}</div>`}
+
+const mOpts=v=>'<option value="">選擇香材…</option>'+TIERS.map(t=>`<optgroup label="${t}">`+S.materials.filter(m=>(m.tier||'中調')===t).sort(byName).map(m=>`<option value="${esc(m.id)}"${m.id===v?' selected':''}>${esc(m.name)}</option>`).join('')+'</optgroup>').join('');
+const irow=(i={})=>`<div class="irow"><select aria-label="香材">${mOpts(i.m)}</select><input type="text" placeholder="滴數，例：3+3+1" aria-label="滴數" value="${esc(i.p??'')}"><button type="button" data-rmrow aria-label="移除">✕</button></div>`;
+const F=(l,n,v,t='text',x='')=>`<label class="f"><span>${l}</span><input name="${n}" type="${t}" value="${esc(v??'')}" ${x}></label>`;
+const SEL=(l,n,v,opts)=>`<label class="f"><span>${l}</span><select name="${n}">${opts.map(o=>{const [a,b]=Array.isArray(o)?o:[o,o];return `<option value="${esc(a)}"${String(a)===String(v??'')?' selected':''}>${esc(b)}</option>`}).join('')}</select></label>`;
+const TA=(l,n,v)=>`<label class="f wide"><span>${l}</span><textarea name="${n}" rows="2">${esc(v??'')}</textarea></label>`;
+function readItems(){return [...document.querySelectorAll('#df .irow')].map(r=>({m:r.querySelector('select').value,p:r.querySelector('input').value})).filter(i=>i.m)}
+function readFormula(base){const fd=Object.fromEntries(new FormData($('#df')));const o={...base};for(const k of ['name','kind','conc','volume','made','aging','status','rating','orderId','h1','h4','d1','notes'])o[k]=fd[k]??'';o.items=readItems();return o}
+
+/* 庫存扣除：
+   1) 試香：每次儲存時，比對這個配方「已扣過的試香滴數」，只扣新增的滴數（滴數÷每ml滴數）；滴數改少會加回去
+   2) 正式調製：勾選「這瓶已經調好」時，扣掉這瓶各香材的 ml */
+function trialDeduct(o,prev){const dpm=num(cfg('dpm'))||20,cur={},old=prev.trialUsed||{},r={used:[],back:[],miss:[]};
+  for(const i of o.items||[])if(i.m&&dropsOf(i.p)>0)cur[i.m]=(cur[i.m]||0)+dropsOf(i.p);
+  for(const id of new Set([...Object.keys(cur),...Object.keys(old)])){const d=(cur[id]||0)-num(old[id]);if(!d)continue;
+    const m=S.materials.find(x=>x.id===id);if(!m)continue;
+    if(!hasStock(m)){if(d>0)r.miss.push(m.name);continue}
+    put('materials',{...m,stock:fix(Math.max(0,num(m.stock)-d/dpm),2)});(d>0?r.used:r.back).push(`${m.name} ${fix(Math.abs(d))}滴`)}
+  o.trialUsed=Object.fromEntries(Object.entries(cur).map(([k,v])=>[k,String(v)]));return r}
+function deductStock(o){const c=calc(o),r={done:[],miss:[]};
+  for(const row of c.rows){const cur=row.m.id&&S.materials.find(x=>x.id===row.m.id);if(!cur)continue;
+    if(hasStock(cur)){put('materials',{...cur,stock:fix(Math.max(0,num(cur.stock)-row.ml),2)});r.done.push(cur.name)}else r.miss.push(cur.name)}
+  return r}
+function editFormula(f){const isNew=!f;f=f||{id:uid(),name:'',kind:'織物香氛',conc:15,volume:15,made:today(),aging:'7',status:FST[0],items:[{},{},{}]};
+  const ords=[['','（不是委託）']].concat(S.orders.filter(o=>!['取消'].includes(o.status)).map(o=>[o.id,(o.customer||'客人')+(o.due?' · '+md(o.due):'')]));
+  const body=`<div class="dgrid">${F('配方名稱','name',f.name,'text','placeholder="例如：雨後茉莉"')}${SEL('類型','kind',f.kind,Object.keys(KINDS))}${F('香精濃度 %','conc',f.conc,'number','step="0.5" min="0" max="100"')}${F('總容量 ml','volume',f.volume,'number','step="1" min="0"')}
+    ${F('調製日期','made',f.made,'date')}${SEL('熟成','aging',f.aging,[['3','3 天（冷藏）'],['7','7 天']].concat(f.aging&&!['3','7'].includes(String(f.aging))?[[String(f.aging),f.aging+' 天（舊設定）']]:[]))}${SEL('狀態','status',f.status,FST)}${SEL('評分','rating',f.rating,[['','—'],['1','★'],['2','★★'],['3','★★★'],['4','★★★★'],['5','★★★★★']])}${SEL('對應委託','orderId',f.orderId,ords)}</div>
+    <div class="two"><div><h3>香材與滴數</h3><p class="small mute">填試香時的滴數，分次加的可以寫成 3+3+1。系統會依滴數比例，換算成正式調製時每種香材要加幾 ml。試香用掉的滴數，儲存時會自動從庫存扣掉。</p>${S.materials.length?'':'<p class="small" style="color:var(--warn)">香材庫還是空的，先到「香材庫」新增香材。</p>'}<div id="items">${(f.items&&f.items.length?f.items:[{}]).map(irow).join('')}</div><button type="button" data-addrow>＋ 加一種香材</button><div id="calcOut"></div></div>
+    <div><h3>香調金字塔</h3><div id="pyrOut"></div></div></div>
+    <h3 style="margin-top:20px">試香紀錄</h3><div class="dgrid" style="margin-top:8px">${TA('噴上 1 小時','h1',f.h1)}${TA('4 小時後','h4',f.h4)}${TA('隔天','d1',f.d1)}${TA('筆記／微調方向','notes',f.notes)}</div>
+    <label class="dedu"><input type="checkbox" name="deduct" value="1"${f.deducted?'':' checked'}><span>${f.deducted?`已在 ${esc(md(f.deducted))} 扣過庫存${num(f.deductCount)>1?`（共 ${num(f.deductCount)} 瓶）`:''}。<b>再做一瓶</b>的話勾選這裡，儲存時會再扣一次。`:'<b>這瓶已經調好</b>：儲存時自動從香材庫存扣掉這瓶的用量。還沒正式調製的話，取消勾選。'}</span></label>`;
+  openDlg(isNew?'新配方':'編輯配方',body,()=>{const o=readFormula(f);if(!o.name.trim())o.name='未命名配方';const msg=[],miss=new Set();const t=trialDeduct(o,f);
+    if(t.used.length)msg.push('試香扣除：'+t.used.join('、'));if(t.back.length)msg.push('試香滴數減少，已加回：'+t.back.join('、'));t.miss.forEach(x=>miss.add(x));
+    if($('#df [name=deduct]')?.checked){const d=deductStock(o);o.deducted=today();o.deductCount=String(num(f.deductCount)+1);if(d.done.length)msg.push(`這瓶的用量已從 ${d.done.length} 種香材扣除`);d.miss.forEach(x=>miss.add(x))}
+    if(miss.size)msg.push('這些還沒填庫存所以沒扣：'+[...miss].join('、'));
+    put('formulas',o);if(msg.length)setTimeout(()=>toast(msg.join('；')),60)},isNew?null:['formulas',f.id]);
+  const upd=e=>{if(e&&e.target.name==='kind'&&KINDS[e.target.value]!=null)$('#df [name=conc]').value=KINDS[e.target.value];const c=calc(readFormula(f));$('#calcOut').innerHTML=calcHTML(c);$('#pyrOut').innerHTML=pyrHTML(c)};
+  $('#df').addEventListener('input',upd);$('#df').addEventListener('change',upd);upd();}
+
+
+/* ---------- 香材庫 ---------- */
+$('#mt').innerHTML+=TIERS.map(s=>`<option>${s}</option>`).join('');$('#mf').innerHTML+=FAMS.map(s=>`<option>${s}</option>`).join('');
+function rMaterials(){const sups=[...new Set(S.materials.map(x=>String(x.supplier||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-Hant'));
+  {const el=$('#ms'),cur=el.value,cnt=v=>S.materials.filter(m=>v===' '?!String(m.supplier||'').trim():String(m.supplier||'').trim()===v).length;
+   el.innerHTML='<option value="">全部供應商</option>'+sups.map(v=>`<option value="${esc(v)}">${esc(v)}（${cnt(v)}）</option>`).join('')+`<option value=" ">未填供應商（${cnt(' ')}）</option>`;
+   el.value=[...el.options].some(o=>o.value===cur)?cur:''}
+  const q=$('#mq').value.trim().toLowerCase(),t=$('#mt').value,fm=$('#mf').value,sp=$('#ms').value;
+  const ms=S.materials.filter(m=>(!t||m.tier===t)&&(!fm||m.family===fm)&&(!sp||(sp===' '?!String(m.supplier||'').trim():String(m.supplier||'').trim()===sp))&&(!q||[m.name,m.desc,m.supplier,m.family].join(' ').toLowerCase().includes(q))).sort((a,b)=>famI(a.family)-famI(b.family)||TIERS.indexOf(a.tier)-TIERS.indexOf(b.tier)||byName(a,b));
+  $('#mCount').textContent=`共 ${S.materials.length} 種`;
+  $('#mBody').innerHTML=ms.map(m=>{const low=isLow(m);return `<tr class="click${low?' low':''}" data-edit="materials" data-id="${esc(m.id)}" tabindex="0"><td><b>${esc(m.name)}</b>${repOf(m.family)?.id===m.id?' <span class="tag gold">代表香材</span>':''}</td><td><span class="tag n-${esc(m.tier||'中調')}">${esc(m.tier||'')}</span></td><td>${esc(m.family||'')}</td><td>${esc(m.desc||'')}</td><td class="n">${m.stock===''||m.stock==null?'':fix(num(m.stock))+' ml'}</td><td class="n">${m.cost===''||m.cost==null?'':'NT$'+fix(num(m.cost),2)}</td><td>${esc(m.supplier||'')}</td></tr>`}).join('')||`<tr><td colspan="7" class="empty">${S.materials.length?'沒有符合的香材':'香材庫還是空的。按「＋ 新香材」加入第一支精油或原料，或 <button data-act="seed">載入雲境香材清單</button>'}</td></tr>`}
+['#mq','#mt','#mf','#ms'].forEach(s=>$(s).addEventListener('input',rMaterials));
+function buyLogHTML(b){const all=(b||[]).map((x,i)=>({x,i})).reverse();if(!all.length)return '<li class="mute">還沒有進貨紀錄</li>';
+  return all.map(({x,i})=>`<li><span><b>${esc(md(x.date))}</b>　${money(x.price)} / ${esc(x.vol)}ml（${'NT$'+fix(num(x.price)/num(x.vol),2)}/ml）${x.supplier?' · '+esc(x.supplier):''}</span><span class="bacts"><button type="button" class="mini" data-bedit="${i}">修改</button><button type="button" class="mini" data-bdel="${i}">刪除</button></span></li>`).join('')}
+function parseDesc(t){const out=[];let cur=null;
+  for(const raw of String(t||'').split(/\r?\n/)){const line=raw.trim();if(!line)continue;
+    const h=line.match(/^【(.+?)】$/);if(h){cur={name:h[1].trim()};out.push(cur);continue}if(!cur)continue;
+    const m=line.match(/^(氣味描述|描述|備註)[：:]\s*(.*)$/);if(m){cur.key=m[1]==='備註'?'notes':'desc';cur[cur.key]=m[2]}else if(cur.key)cur[cur.key]+='\n'+line}
+  return out.filter(x=>x.desc!=null||x.notes!=null)}
+function bulkDesc(){openDlg('批次更新描述',`<label class="f wide"><span>貼上整理好的香材描述（依香材名稱自動對應，只會更新「氣味描述」和「備註」）</span><textarea name="raw" rows="14" placeholder="【玫瑰】&#10;氣味描述：…&#10;備註：…&#10;&#10;【雪松】&#10;氣味描述：…"></textarea></label>`,
+  ()=>{const list=parseDesc(new FormData($('#df')).get('raw'));if(!list.length)return toast('看不懂這段內容，請確認格式是【香材名稱】開頭'),false;
+    let n=0;const miss=[];for(const x of list){const mt=S.materials.find(m=>String(m.name).trim()===x.name);if(!mt){miss.push(x.name);continue}
+      const u={...mt};if(x.desc!=null)u.desc=x.desc;if(x.notes!=null)u.notes=x.notes;put('materials',u);n++}
+    toast(`已更新 ${n} 種香材`+(miss.length?`；找不到：${miss.join('、')}`:''))})}
+function editMaterial(m){const isNew=!m;m=m||{id:uid(),tier:'中調',family:'花香調',show:'1'};const fams=FAMS.includes(m.family)||!m.family?FAMS:FAMS.concat([m.family]);
+  openDlg(isNew?'新香材':'編輯香材',`<div class="dgrid">${F('名稱','name',m.name,'text','placeholder="例如：保加利亞玫瑰"')}${SEL('調性','tier',m.tier,TIERS)}${SEL('香調分類','family',m.family,fams)}${F('庫存 ml','stock',m.stock,'number','step="0.1" min="0"')}${F('剩多少 ml 提醒（空白＝自動，總量的 1/3）','alert',m.alert,'number',`step="0.1" min="0" placeholder="自動：${fix(alertOf(m))} ml"`)}${F('購買價格 NT$','buyPrice',m.buyPrice,'number','step="1" min="0" inputmode="decimal" placeholder="例如 680"')}${F('購買容量 ml','buyVol',m.buyVol,'number','step="0.1" min="0" inputmode="decimal" placeholder="例如 10"')}${F('成本 NT$/ml（填上面兩欄會自動計算）','cost',m.cost,'number','step="0.01" min="0"')}<label class="f"><span>供應商</span><input name="supplier" list="supList" autocomplete="off" placeholder="點選或輸入新的供應商" value="${esc(m.supplier||'')}"><datalist id="supList">${[...new Set(S.materials.map(x=>String(x.supplier||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-Hant')).map(v=>`<option value="${esc(v)}"></option>`).join('')}</datalist></label><div class="f wide buybox"><span>進貨</span><div class="buyrow"><input id="bP" type="number" min="0" inputmode="decimal" placeholder="價格 NT$" aria-label="進貨價格"><input id="bV" type="number" min="0" step="0.1" inputmode="decimal" placeholder="容量 ml" aria-label="進貨容量"><input id="bD" type="date" value="${today()}" aria-label="進貨日期"><button type="button" class="buybtn" data-act="buy">＋ 進貨</button></div><div class="small mute">按下後庫存會增加，成本改用這次的價格計算，並記進進貨紀錄。供應商用上面的欄位。</div><ul class="buylog" id="buyLog">${buyLogHTML(m.buys)}</ul></div>${TA('氣味描述','desc',m.desc)}${TA('備註（產地、稀釋比例、安全用量…）','notes',m.notes)}<label class="f wide" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" name="rep" value="1" style="width:22px;height:22px"${!isNew&&repOf(m.family)?.id===m.id?' checked':''}><span>設為這個香調的代表香材（客人委託單上，每個香調只顯示一種代表香材）</span></label></div>`,
+  ()=>{const fd=Object.fromEntries(new FormData($('#df')));if(!fd.name.trim())return toast('請填香材名稱'),false;fd.rep=fd.rep?'1':'0';fd.supplier=String(fd.supplier||'').trim();if(num(fd.stock)>num(m.full))fd.full=String(num(fd.stock));if(fd.rep==='1')for(const o of S.materials)if(o.id!==m.id&&o.family===fd.family&&o.rep==='1')put('materials',{...o,rep:'0'});put('materials',{...m,...fd})},isNew?null:['materials',m.id]);
+  {const df=$('#df'),q=n=>df.querySelector(`[name=${n}]`);
+   const calcCost=()=>{const p=num(q('buyPrice').value),v=num(q('buyVol').value);if(p>0&&v>0)q('cost').value=(Math.round(p/v*100)/100).toString()};
+   q('buyPrice').addEventListener('input',calcCost);q('buyVol').addEventListener('input',calcCost);
+   const autoHint=()=>{const f=Math.max(num(m.full)||num(m.buyVol)||0,num(q('stock').value));q('alert').placeholder=`自動：${fix(f?Math.round(f/3*10)/10:5)} ml`};q('stock').addEventListener('input',autoHint);
+   df.__buy=()=>{const p=num($('#bP').value),v=num($('#bV').value);if(!(p>0&&v>0))return toast('請填進貨的價格與容量');
+     const fd=Object.fromEntries(new FormData(df));if(!String(fd.name||'').trim())return toast('請先填香材名稱');
+     const date=$('#bD').value||today(),sup=String(fd.supplier||'').trim(),cost=String(Math.round(p/v*100)/100),stock=fix(num(fd.stock)+v,2);
+     m.buys=[...(m.buys||[]),{date,price:String(p),vol:String(v),supplier:sup}];m.full=stock;setTimeout(()=>q('alert')&&(q('alert').placeholder=`自動：${fix(Math.round(num(stock)/3*10)/10)} ml`));
+     q('stock').value=stock;q('buyPrice').value=p;q('buyVol').value=v;q('cost').value=cost;
+     Object.assign(fd,{stock,full:stock,buyPrice:String(p),buyVol:String(v),cost,supplier:sup,rep:fd.rep?'1':'0'});
+     put('materials',{...m,...fd});$('#bP').value='';$('#bV').value='';$('#buyLog').innerHTML=buyLogHTML(m.buys);toast(`已進貨 ${fix(v)}ml，庫存現在 ${stock}ml`)};
+   const redraw=()=>{$('#buyLog').innerHTML=buyLogHTML(m.buys)};
+   const saveBuys=list=>{m.buys=list;const cur=S.materials.find(x=>x.id===m.id);if(cur)put('materials',{...cur,buys:list});redraw()};
+   df.__bedit=(i,btn)=>{const x=(m.buys||[])[i];if(!x)return;const li=btn.closest('li');
+     li.innerHTML=`<div class="bedit"><input type="date" data-k="date" value="${esc(x.date)}" aria-label="日期"><input type="number" min="0" data-k="price" value="${esc(x.price)}" aria-label="價格" placeholder="價格"><input type="number" min="0" step="0.1" data-k="vol" value="${esc(x.vol)}" aria-label="容量" placeholder="容量 ml"><input data-k="supplier" list="supList" value="${esc(x.supplier||'')}" aria-label="供應商" placeholder="供應商"><span class="bacts"><button type="button" class="mini" data-bcancel>取消</button><button type="button" class="mini pri" data-bsave="${i}">儲存這筆</button></span></div>`};
+   df.__bsave=(i,btn)=>{const box=btn.closest('.bedit'),g=k=>box.querySelector(`[data-k=${k}]`).value.trim();
+     if(!(num(g('price'))>0&&num(g('vol'))>0))return toast('價格和容量要大於 0');
+     const list=(m.buys||[]).slice();list[i]={date:g('date')||list[i].date,price:String(num(g('price'))),vol:String(num(g('vol'))),supplier:g('supplier')};saveBuys(list);toast('已修改這筆進貨紀錄')};
+   df.__bdel=(i,btn)=>{if(!btn.dataset.armed){btn.dataset.armed=1;btn.textContent='確定刪除？';return}
+     const list=(m.buys||[]).slice();list.splice(i,1);saveBuys(list);toast('已刪除這筆進貨紀錄（庫存沒有變動）')};
+   df.__bredraw=redraw}}
+
+/* ---------- 委託單 ---------- */
+const PRICE={'單人客製化香氛':{15:550,30:750,50:950},'動漫角色定製香氛':{15:500,30:700,50:900},'雲朵獨家製作香氛':{15:450,30:650,50:850}};
+const listPrice=o=>{const t=PRICE[o.kind];return t&&t[parseInt(o.volume)]||0};
+/* 合作單不收費；有填金額（含 0）用填的，沒填才用價目表 */
+const priceOf=o=>o.collab==='1'?0:(o.price!=null&&String(o.price).trim()!==''?num(o.price):listPrice(o));
+let oFilter='進行中';
+function rOrders(){const t=today();const act=S.orders.filter(o=>!OFF.includes(o.status));
+  const owe=act.reduce((a,o)=>a+Math.max(0,priceOf(o)-num(o.paid)),0),done=S.orders.filter(o=>o.status==='已完成').reduce((a,o)=>a+priceOf(o),0);
+  $('#oSum').innerHTML=`<div><span class="mute small">進行中</span><b>${act.length} 件</b></div><div><span class="mute small">待收款</span><b>${money(owe)}</b></div><div><span class="mute small">已完成累計</span><b>${money(done)}</b></div>`;
+  const tabs=['進行中','全部'].concat(OST);
+  $('#oChips').innerHTML=tabs.map(s=>`<button data-of="${s}" aria-pressed="${s===oFilter}">${s}</button>`).join('');
+  const os=S.orders.filter(o=>oFilter==='全部'||(oFilter==='進行中'?!OFF.includes(o.status):o.status===oFilter)).sort((a,b)=>String(a.due||'9999').localeCompare(String(b.due||'9999')));
+  $('#oList').innerHTML=os.map(o=>{const n=o.due?diff(t,o.due):null,late=n!=null&&n<0&&!OFF.includes(o.status);const fs=S.formulas.filter(f=>f.orderId===o.id);
+    return `<article class="oc${late?' late':''}${OFF.includes(o.status)?' done':''}"><div><h3>${o.source==='web'&&o.status==='詢問中'?'<span class="tag gold">網站新單</span> ':''}${esc(o.customer||'客人')} <span class="meta">${esc(o.channel||'')} ${esc(o.contact||'')}</span></h3>
+    ${o.kind||o.collab==='1'?`<div>${o.kind?`<span class="tag">${esc(o.kind)}</span> `:''}${o.collab==='1'?'<span class="tag gold">合作</span>':''}</div>`:''}<div class="meta">${esc(o.product||'')} ${esc(o.volume?o.volume+'ml':'')}${o.occasion?' · '+esc(o.occasion):''}</div>
+    ${o.likes?`<div class="small">喜歡：${esc(o.likes)}</div>`:''}${o.notes?`<div class="small" style="white-space:pre-line;margin-top:4px">${esc(o.notes)}</div>`:''}${o.dislikes?`<div class="small" style="color:var(--warn)">避免：${esc(o.dislikes)}</div>`:''}
+    ${fs.length?`<div class="small">配方：${fs.map(f=>`<button class="lnk" style="display:inline;font-weight:500;text-decoration:underline" data-edit="formulas" data-id="${esc(f.id)}">${esc(f.name)}</button>`).join('、')}</div>`:''}</div>
+    <div class="side"><select data-ost="${esc(o.id)}" aria-label="狀態">${OST.map(s=>`<option${s===o.status?' selected':''}>${s}</option>`).join('')}</select>
+    ${o.due?`<span class="tag${late?' warn':n!=null&&n<=3&&!OFF.includes(o.status)?' gold':''}">交件 ${md(o.due)}${OFF.includes(o.status)?'':late?' · 逾期 '+(-n)+' 天':' · 剩 '+n+' 天'}</span>`:''}
+    <span class="small">${o.collab==='1'?'合作・不收費':priceOf(o)?money(priceOf(o))+(o.price!=null&&String(o.price).trim()!==''?'':'（價目表）')+' · 已收 '+money(o.paid):'未報價'}</span></div>
+    <div class="acts"><button data-edit="orders" data-id="${esc(o.id)}">編輯</button><button data-mkf="${esc(o.id)}">為這單建立配方</button></div></article>`}).join('')||'<p class="empty">這個分類沒有委託單。</p>'}
+function editOrder(o){const isNew=!o;o=o||{id:uid(),status:'詢問中',channel:'Instagram',product:'香水',created:today()};
+  openDlg(isNew?'新委託':'編輯委託',`<div class="dgrid">${F('客人稱呼','customer',o.customer)}${SEL('聯絡平台','channel',o.channel,['Instagram','LINE','Facebook','其他'])}${F('聯絡帳號','contact',o.contact)}${SEL('品項','product',o.product,['織物香氛','香水','滾珠精油','擴香','固體香膏','其他'].concat(o.product&&!['織物香氛','香水','滾珠精油','擴香','固體香膏','其他'].includes(o.product)?[o.product]:[]))}${F('容量 ml','volume',o.volume,'number','min="0"')}${SEL('委託類型','kind',o.kind,['','單人客製化香氛','動漫角色定製香氛','雲朵獨家製作香氛'].concat(o.kind&&!['單人客製化香氛','動漫角色定製香氛','雲朵獨家製作香氛'].includes(o.kind)?[o.kind]:[]))}${F('使用場合','occasion',o.occasion)}${F('客人預算','budget',o.budget)}
+  ${F('金額 NT$（依價目表自動帶入，可修改）','price',o.price!=null&&String(o.price).trim()!==''?o.price:(listPrice(o)||''),'number','min="0"')}<label class="f wide" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" name="collab" value="1" style="width:22px;height:22px"${o.collab==='1'?' checked':''}><span>合作（不收費）：不計入待收款和收入</span></label>${F('已收金額 NT$','paid',o.paid,'number','min="0"')}${F('交件日','due',o.due,'date')}${SEL('狀態','status',o.status,OST)}${TA('喜歡的味道','likes',o.likes)}${TA('不喜歡／過敏','dislikes',o.dislikes)}${TA('備註','notes',o.notes)}</div>`,
+  ()=>{const fd=Object.fromEntries(new FormData($('#df')));fd.collab=fd.collab?'1':'0';put('orders',{...o,...fd})},isNew?null:['orders',o.id]);
+  {const df=$('#df'),pr=df.querySelector('[name=price]');let auto=String(pr.value)===String(listPrice(o)||'');
+   pr.addEventListener('input',()=>{auto=false});
+   df.addEventListener('change',e=>{if(!['kind','volume'].includes(e.target.name)||!auto)return;const lp=listPrice({kind:df.querySelector('[name=kind]').value,volume:df.querySelector('[name=volume]').value});pr.value=lp||''})}}
+const LBL={'稱呼':'customer','聯絡平台':'channel','聯絡帳號':'contact','品項':'product','容量':'volume','濃度':'kind','喜歡的香調':'likes','喜歡的味道':'likes2','不喜歡／過敏':'dislikes','使用場合':'occasion','預算':'budget','希望完成日':'due','備註':'notes'};
+const COLS=['時間戳記','稱呼','聯絡平台','聯絡帳號','品項','容量','濃度','喜歡的香調','喜歡的味道','不喜歡／過敏','使用場合','預算','希望完成日','備註'];
+function tsv(t){const rows=[];let row=[],cell='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c==='"'){if(t[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
+  else if(c==='"'&&cell==='')q=true;else if(c==='\t'){row.push(cell);cell=''}
+  else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(cell);rows.push(row);row=[];cell=''}else cell+=c}
+  if(cell||row.length){row.push(cell);rows.push(row)}return rows.filter(r=>r.some(x=>x.trim()))}
+const normDate=v=>{const m=String(v||'').match(/(\d{4})\D(\d{1,2})\D(\d{1,2})/);return m?m[1]+'-'+pad(m[2])+'-'+pad(m[3]):''};
+function clean(rec){const o={};for(const k in rec){const f=LBL[String(k).trim()];if(f)o[f]=String(rec[k]??'').trim()}
+  for(const k in o)if(o[k]==='—')o[k]='';if(o.likes2)o.likes=[o.likes,o.likes2].filter(Boolean).join('；');delete o.likes2;
+  if(o.volume)o.volume=String(num(o.volume)||'');o.due=normDate(o.due);o.stamp=String(rec['時間戳記']||'').trim();return o}
+function parseAll(txt){txt=String(txt||'');
+  if(txt.includes('\t')){const rows=tsv(txt);let head=COLS,st=0;if(rows[0]&&rows[0].some(c=>c.trim()==='稱呼')){head=rows[0].map(c=>c.trim());st=1}
+    return rows.slice(st).map(r=>{const rec={};head.forEach((h,i)=>rec[h]=r[i]??'');return clean(rec)})}
+  const rec={};for(const line of txt.split(/\r?\n/)){const m=line.match(/^\s*([^：:]+)[：:]\s*(.*)$/);if(m)rec[m[1].trim()]=m[2].trim()}return [clean(rec)]}
+function pasteOrder(){openDlg('匯入客人委託',`<label class="f wide"><span>貼上 Google 表單「回覆試算表」裡的列（可以連標題列一起、一次多列），或客人私訊傳來的委託單文字</span><textarea name="raw" rows="12" placeholder="在試算表選取要匯入的列 → 複製 → 貼在這裡"></textarea></label><p class="small mute">已經匯入過的回覆（同一個時間戳記）會自動略過，整張表重貼也不會重複。</p>`,
+  ()=>{const list=parseAll(new FormData($('#df')).get('raw')).filter(o=>o.customer||o.contact);
+    if(!list.length)return toast('看不懂這段內容，請從回覆試算表複製整列'),false;
+    let add=0,skip=0,last=null;for(const o of list){if(o.stamp&&S.orders.some(x=>x.stamp===o.stamp&&x.contact===o.contact)){skip++;continue}
+      const n={id:uid(),status:'詢問中',created:today(),...o};put('orders',n);add++;last=n}
+    toast(`新增 ${add} 張委託`+(skip?`，略過 ${skip} 張已匯入的`:''));if(add===1)setTimeout(()=>editOrder(last),50)})}
+
+/* ---------- 行事曆 ---------- */
+let calM=new Date(),selDay=today();calM.setDate(1);
+function calItems(){const m={};const add=(d,x)=>{if(d)(m[d]=m[d]||[]).push(x)};
+  S.events.forEach(e=>add(e.date,{k:'event',t:e.title+(e.type?'（'+e.type+'）':''),c:'events',id:e.id}));
+  S.orders.filter(o=>!['取消'].includes(o.status)).forEach(o=>add(o.due,{k:'due',t:'交件：'+(o.customer||'客人'),c:'orders',id:o.id}));
+  S.formulas.filter(f=>f.status==='浸泡熟成中').forEach(f=>add(readyDate(f),{k:'ready',t:'可試香：'+(f.name||''),c:'formulas',id:f.id}));return m}
+function rCal(){const items=calItems(),y=calM.getFullYear(),mo=calM.getMonth(),first=new Date(y,mo,1).getDay(),days=new Date(y,mo+1,0).getDate(),t=today();
+  $('#calTitle').textContent=`${y} 年 ${mo+1} 月`;let h='';for(let i=0;i<first;i++)h+='<div class="day pad"></div>';
+  for(let d=1;d<=days;d++){const k=y+'-'+pad(mo+1)+'-'+pad(d),its=items[k]||[];
+    h+=`<button class="day${k===t?' today':''}${k===selDay?' sel':''}" data-day="${k}" aria-label="${mo+1}月${d}日，${its.length}個項目"><span class="d">${d}</span>${its.slice(0,3).map(x=>`<span class="ev k-${x.k}">${esc(x.t)}</span>`).join('')}${its.length>3?`<span class="meta">+${its.length-3}</span>`:''}<span class="dots">${its.slice(0,4).map(x=>`<i class="k-${x.k}" style="background:var(--${x.k==='due'?'warn':x.k==='ready'?'gold':'plum2'})"></i>`).join('')}</span></button>`}
+  $('#cal').innerHTML=h;const its=items[selDay]||[];
+  $('#dayTitle').textContent=`${md(selDay)} 的行程`;
+  $('#dayList').innerHTML=its.map(x=>li(`<span class="ev k-${x.k}" style="display:inline-block;margin-right:6px">${x.k==='event'?'活動':x.k==='due'?'交件':'熟成'}</span><button class="lnk" style="display:inline" data-edit="${x.c}" data-id="${esc(x.id)}">${esc(x.t)}</button>`)).join('')+`<li><button data-new="events" data-date="${selDay}">＋ 在這天新增活動</button></li>`}
+function editEvent(e,date){const isNew=!e;e=e||{id:uid(),date:date||selDay,type:'市集'};
+  openDlg(isNew?'新活動':'編輯活動',`<div class="dgrid">${F('名稱','title',e.title,'text','placeholder="例如：華山文創市集"')}${F('日期','date',e.date,'date')}${SEL('類型','type',e.type,ETYPES)}${F('地點','place',e.place)}${TA('備註（攤位費、要帶的香水…）','note',e.note)}</div>`,
+  ()=>{const fd=Object.fromEntries(new FormData($('#df')));if(!fd.title.trim()||!fd.date)return toast('請填名稱與日期'),false;put('events',{...e,...fd})},isNew?null:['events',e.id])}
+
+/* ---------- 設定 ---------- */
+function editSettings(){const s=S.settings.find(x=>x.id==='main')||{id:'main'};
+  setTimeout(()=>{const w=$('#who2');if(w)w.textContent=auth?.currentUser?.email||'';const f=$('#impFile');if(f)f.onchange=()=>{if(f.files[0])importData(f.files[0])}},0);
+  openDlg('設定',`<div class="dgrid">${F('工作室名稱','shop',s.shop||'','text','placeholder="'+DEF.shop+'"')}${F('每 ml 約幾滴','dpm',s.dpm||'','number','min="1" placeholder="20"')}<label class="f wide"><span>Google 委託表單網址（選填；填了之後，網站首頁會改成連到這個表單）</span><input name="formUrl" type="url" value="${esc(s.formUrl||'')}" placeholder="https://docs.google.com/forms/…"></label>${TA('客人送出委託後看到的話（選填，空白會用預設文字）','contact',s.contact||'')}</div>
+  <div class="card" style="margin-top:14px"><b>帳號</b><p class="small" style="margin:4px 0 10px">目前登入：<span id="who2"></span></p><button type="button" data-act="logout">登出</button></div>
+  <div class="card" style="margin-top:10px"><b>備份</b><p class="small mute" style="margin:4px 0 10px">建議每個月下載一次備份。匯入會加回檔案裡的資料（相同項目會被覆蓋）。</p><button type="button" data-act="export">下載備份檔</button> <label class="btn" style="display:inline-flex;align-items:center">匯入備份檔<input type="file" accept="application/json,.json" id="impFile" hidden></label></div>
+  <p class="small mute" style="margin-top:12px">客人填單頁就是網站首頁（網址不加 studio.html），送出後會直接出現在「委託單」，標示「網站新單」。如果改用 Google 表單，可以填在上方網址欄，首頁就會改成連到表單。要把 Google 表單的回覆變成委託單，到試算表複製那幾列，再到「委託單 → 匯入客人委託」貼上。<span hidden>，或打開這個頁面網址後面加上 <b>#order</b> 的頁面。要把回覆變成委託單，到試算表複製那幾列，再到「委託單 → 匯入客人委託」貼上。</span></p>`,()=>{put('settings',{...s,...Object.fromEntries(new FormData($('#df')))})})}
+
+/* ---------- 對話框與事件 ---------- */
+let onSave=null;
+function openDlg(title,body,save,delInfo){const d=$('#dlg');
+  d.innerHTML=`<form id="df" novalidate><header class="dh"><h2>${esc(title)}</h2><button type="button" class="ghost" data-close>關閉</button></header>${body}<footer class="dfoot">${delInfo?`<button type="button" class="danger" data-del="${esc(delInfo[0])}" data-id="${esc(delInfo[1])}">刪除</button>`:''}<span class="sp"></span><button type="button" class="ghost" data-close>取消</button><button class="pri">儲存</button></footer></form>`;
+  onSave=save;try{d.showModal()}catch(e){d.setAttribute('open','')}}
+const closeDlg=()=>{const d=$('#dlg');try{d.close()}catch(e){d.removeAttribute('open')}};
+document.addEventListener('submit',e=>{if(e.target.id!=='df')return;e.preventDefault();if(onSave&&onSave()===false)return;closeDlg()});
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),Math.max(2600,String(m).length*110))}
+const EDIT={formulas:editFormula,materials:editMaterial,orders:editOrder,events:editEvent};
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-edit]');if(!b)return;const ds=b.dataset;
+  if('close' in ds)return closeDlg();
+  if(ds.edit){const it=S[ds.edit].find(x=>x.id===ds.id);if(it)EDIT[ds.edit](it);return}
+  if(ds.new){if(ds.new==='events')editEvent(null,ds.date);else EDIT[ds.new](null);return}
+  if(ds.mv){const f=S.formulas.find(x=>x.id===ds.mv);if(!f)return;const i=Math.max(0,Math.min(FST.length-1,FST.indexOf(f.status||FST[0])+Number(ds.d)));put('formulas',{...f,status:FST[i]});return}
+  if(ds.bedit!==undefined){$('#df').__bedit(+ds.bedit,b);return}
+  if(ds.bsave!==undefined){$('#df').__bsave(+ds.bsave,b);return}
+  if(ds.bdel!==undefined){$('#df').__bdel(+ds.bdel,b);return}
+  if('bcancel' in ds){$('#df').__bredraw();return}
+  if(ds.del){if(b.dataset.armed){del(ds.del,ds.id);closeDlg()}else{b.dataset.armed=1;b.textContent='再按一次確認刪除'}return}
+  if('addrow' in ds){$('#items').insertAdjacentHTML('beforeend',irow());return}
+  if('rmrow' in ds){b.closest('.irow').remove();$('#df').dispatchEvent(new Event('input'));return}
+  if(ds.of){oFilter=ds.of;rOrders();return}
+  if(ds.mkf){const o=S.orders.find(x=>x.id===ds.mkf);const kind=Object.keys(KINDS).find(k=>o&&o.kind&&o.kind.includes(k.split(' ')[1]||k))||'淡香精 EDP';
+    editFormula(null);const df=$('#df');df.querySelector('[name=name]').value=(o.customer||'客人')+' 的香水';df.querySelector('[name=orderId]').value=o.id;df.querySelector('[name=kind]').value=kind;df.querySelector('[name=conc]').value=KINDS[kind];if(num(o.volume))df.querySelector('[name=volume]').value=num(o.volume);df.dispatchEvent(new Event('input'));return}
+  if(ds.cal){if(ds.cal==='0'){calM=new Date();calM.setDate(1);selDay=today()}else calM=new Date(calM.getFullYear(),calM.getMonth()+Number(ds.cal),1);rCal();return}
+  if(ds.day){selDay=ds.day;rCal();return}
+  const a=ds.act;
+  if(a==='settings')editSettings();else if(a==='paste')pasteOrder();else if(a==='batch'){$('#df').__batch&&$('#df').__batch()}
+  else if(a==='login')login();else if(a==='buy'){$('#df').__buy&&$('#df').__buy()}else if(a==='bulkdesc')bulkDesc();else if(a==='logout')signOut(auth);else if(a==='export')exportData();else if(a==='seed')seedMaterials();
+});
+document.addEventListener('change',e=>{const s=e.target.closest('[data-ost]');if(!s)return;const o=S.orders.find(x=>x.id===s.dataset.ost);if(o)put('orders',{...o,status:s.value})});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-edit]'))e.target.click()});
+connect();
+}
+</script>
+<link rel="stylesheet" href="tech.css">
+</body>
+</html>
