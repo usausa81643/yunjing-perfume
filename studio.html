@@ -443,7 +443,8 @@ function editMaterial(m){const isNew=!m;m=m||{id:uid(),tier:'中調',family:'花
 /* ---------- 委託單 ---------- */
 const PRICE={'單人客製化香氛':{15:550,30:750,50:950},'動漫角色定製香氛':{15:500,30:700,50:900},'雲朵獨家製作香氛':{15:450,30:650,50:850}};
 const listPrice=o=>{const t=PRICE[o.kind];return t&&t[parseInt(o.volume)]||0};
-const priceOf=o=>num(o.price)||listPrice(o);
+/* 合作單不收費；有填金額（含 0）用填的，沒填才用價目表 */
+const priceOf=o=>o.collab==='1'?0:(o.price!=null&&String(o.price).trim()!==''?num(o.price):listPrice(o));
 let oFilter='進行中';
 function rOrders(){const t=today();const act=S.orders.filter(o=>!OFF.includes(o.status));
   const owe=act.reduce((a,o)=>a+Math.max(0,priceOf(o)-num(o.paid)),0),done=S.orders.filter(o=>o.status==='已完成').reduce((a,o)=>a+priceOf(o),0);
@@ -453,17 +454,17 @@ function rOrders(){const t=today();const act=S.orders.filter(o=>!OFF.includes(o.
   const os=S.orders.filter(o=>oFilter==='全部'||(oFilter==='進行中'?!OFF.includes(o.status):o.status===oFilter)).sort((a,b)=>String(a.due||'9999').localeCompare(String(b.due||'9999')));
   $('#oList').innerHTML=os.map(o=>{const n=o.due?diff(t,o.due):null,late=n!=null&&n<0&&!OFF.includes(o.status);const fs=S.formulas.filter(f=>f.orderId===o.id);
     return `<article class="oc${late?' late':''}${OFF.includes(o.status)?' done':''}"><div><h3>${o.source==='web'&&o.status==='詢問中'?'<span class="tag gold">網站新單</span> ':''}${esc(o.customer||'客人')} <span class="meta">${esc(o.channel||'')} ${esc(o.contact||'')}</span></h3>
-    ${o.kind?`<div><span class="tag">${esc(o.kind)}</span></div>`:''}<div class="meta">${esc(o.product||'')} ${esc(o.volume?o.volume+'ml':'')}${o.occasion?' · '+esc(o.occasion):''}</div>
+    ${o.kind||o.collab==='1'?`<div>${o.kind?`<span class="tag">${esc(o.kind)}</span> `:''}${o.collab==='1'?'<span class="tag gold">合作</span>':''}</div>`:''}<div class="meta">${esc(o.product||'')} ${esc(o.volume?o.volume+'ml':'')}${o.occasion?' · '+esc(o.occasion):''}</div>
     ${o.likes?`<div class="small">喜歡：${esc(o.likes)}</div>`:''}${o.notes?`<div class="small" style="white-space:pre-line;margin-top:4px">${esc(o.notes)}</div>`:''}${o.dislikes?`<div class="small" style="color:var(--warn)">避免：${esc(o.dislikes)}</div>`:''}
     ${fs.length?`<div class="small">配方：${fs.map(f=>`<button class="lnk" style="display:inline;font-weight:500;text-decoration:underline" data-edit="formulas" data-id="${esc(f.id)}">${esc(f.name)}</button>`).join('、')}</div>`:''}</div>
     <div class="side"><select data-ost="${esc(o.id)}" aria-label="狀態">${OST.map(s=>`<option${s===o.status?' selected':''}>${s}</option>`).join('')}</select>
     ${o.due?`<span class="tag${late?' warn':n!=null&&n<=3&&!OFF.includes(o.status)?' gold':''}">交件 ${md(o.due)}${OFF.includes(o.status)?'':late?' · 逾期 '+(-n)+' 天':' · 剩 '+n+' 天'}</span>`:''}
-    <span class="small">${priceOf(o)?money(priceOf(o))+(o.price?'':'（價目表）')+' · 已收 '+money(o.paid):'未報價'}</span></div>
+    <span class="small">${o.collab==='1'?'合作・不收費':priceOf(o)?money(priceOf(o))+(o.price!=null&&String(o.price).trim()!==''?'':'（價目表）')+' · 已收 '+money(o.paid):'未報價'}</span></div>
     <div class="acts"><button data-edit="orders" data-id="${esc(o.id)}">編輯</button><button data-mkf="${esc(o.id)}">為這單建立配方</button></div></article>`}).join('')||'<p class="empty">這個分類沒有委託單。</p>'}
 function editOrder(o){const isNew=!o;o=o||{id:uid(),status:'詢問中',channel:'Instagram',product:'香水',created:today()};
   openDlg(isNew?'新委託':'編輯委託',`<div class="dgrid">${F('客人稱呼','customer',o.customer)}${SEL('聯絡平台','channel',o.channel,['Instagram','LINE','Facebook','其他'])}${F('聯絡帳號','contact',o.contact)}${SEL('品項','product',o.product,['織物香氛','香水','滾珠精油','擴香','固體香膏','其他'].concat(o.product&&!['織物香氛','香水','滾珠精油','擴香','固體香膏','其他'].includes(o.product)?[o.product]:[]))}${F('容量 ml','volume',o.volume,'number','min="0"')}${SEL('委託類型','kind',o.kind,['','單人客製化香氛','動漫角色定製香氛','雲朵獨家製作香氛'].concat(o.kind&&!['單人客製化香氛','動漫角色定製香氛','雲朵獨家製作香氛'].includes(o.kind)?[o.kind]:[]))}${F('使用場合','occasion',o.occasion)}${F('客人預算','budget',o.budget)}
-  ${F('金額 NT$（依價目表自動帶入，可修改）','price',o.price||listPrice(o)||'','number','min="0"')}${F('已收金額 NT$','paid',o.paid,'number','min="0"')}${F('交件日','due',o.due,'date')}${SEL('狀態','status',o.status,OST)}${TA('喜歡的味道','likes',o.likes)}${TA('不喜歡／過敏','dislikes',o.dislikes)}${TA('備註','notes',o.notes)}</div>`,
-  ()=>{const fd=Object.fromEntries(new FormData($('#df')));put('orders',{...o,...fd})},isNew?null:['orders',o.id]);
+  ${F('金額 NT$（依價目表自動帶入，可修改）','price',o.price!=null&&String(o.price).trim()!==''?o.price:(listPrice(o)||''),'number','min="0"')}<label class="f wide" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" name="collab" value="1" style="width:22px;height:22px"${o.collab==='1'?' checked':''}><span>合作（不收費）：不計入待收款和收入</span></label>${F('已收金額 NT$','paid',o.paid,'number','min="0"')}${F('交件日','due',o.due,'date')}${SEL('狀態','status',o.status,OST)}${TA('喜歡的味道','likes',o.likes)}${TA('不喜歡／過敏','dislikes',o.dislikes)}${TA('備註','notes',o.notes)}</div>`,
+  ()=>{const fd=Object.fromEntries(new FormData($('#df')));fd.collab=fd.collab?'1':'0';put('orders',{...o,...fd})},isNew?null:['orders',o.id]);
   {const df=$('#df'),pr=df.querySelector('[name=price]');let auto=String(pr.value)===String(listPrice(o)||'');
    pr.addEventListener('input',()=>{auto=false});
    df.addEventListener('change',e=>{if(!['kind','volume'].includes(e.target.name)||!auto)return;const lp=listPrice({kind:df.querySelector('[name=kind]').value,volume:df.querySelector('[name=volume]').value});pr.value=lp||''})}}
