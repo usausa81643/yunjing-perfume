@@ -190,6 +190,7 @@ dialog::backdrop{background:rgb(25 8 22/.55)}
 .irow{display:grid;grid-template-columns:minmax(0,1fr) 110px 44px;gap:6px;margin-bottom:6px}.irow button{padding:0}
 .calc{margin-top:8px;font-size:14px}.calc td:first-child{white-space:nowrap}
 @media(max-width:600px){.calc .fx{display:none}}.calc td,.calc th{padding:6px 8px}
+.dedu{display:flex;gap:10px;align-items:flex-start;margin-top:16px;padding:12px 14px;border-radius:14px;background:var(--mist);font-size:14px;cursor:pointer}.dedu input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--plum2)}
 .pyr{display:grid;gap:2px;margin-top:6px}.tier{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;align-items:center}
 .shape{height:62px;display:grid;place-items:center;font-size:13px;font-weight:700;color:#2a1a28}
 .s0{background:var(--top);clip-path:polygon(50% 0,66.7% 100%,33.3% 100%)}.s1{background:var(--mid);clip-path:polygon(33.3% 0,66.7% 0,83.3% 100%,16.7% 100%)}.s2{background:var(--base);clip-path:polygon(16.7% 0,83.3% 0,100% 100%,0 100%);color:#fff}
@@ -360,6 +361,11 @@ const TA=(l,n,v)=>`<label class="f wide"><span>${l}</span><textarea name="${n}" 
 function readItems(){return [...document.querySelectorAll('#df .irow')].map(r=>({m:r.querySelector('select').value,p:r.querySelector('input').value})).filter(i=>i.m)}
 function readFormula(base){const fd=Object.fromEntries(new FormData($('#df')));const o={...base};for(const k of ['name','kind','conc','volume','made','aging','status','rating','orderId','h1','h4','d1','notes'])o[k]=fd[k]??'';o.items=readItems();return o}
 
+/* 依配方算出的 ml 扣香材庫存；沒填庫存的香材會略過並提醒 */
+function deductStock(o){const c=calc(o),done=[],miss=[];
+  for(const r of c.rows){const cur=r.m.id&&S.materials.find(x=>x.id===r.m.id);if(!cur)continue;
+    if(hasStock(cur)){put('materials',{...cur,stock:fix(Math.max(0,num(cur.stock)-r.ml),2)});done.push(cur.name)}else miss.push(cur.name)}
+  setTimeout(()=>toast((done.length?`已扣除 ${done.length} 種香材的庫存`:'沒有扣到庫存')+(miss.length?`；這些還沒填庫存所以沒扣：${miss.join('、')}`:'')),60)}
 function editFormula(f){const isNew=!f;f=f||{id:uid(),name:'',kind:'織物香氛',conc:15,volume:15,made:today(),aging:28,status:FST[0],items:[{},{},{}]};
   const ords=[['','（不是委託）']].concat(S.orders.filter(o=>!['取消'].includes(o.status)).map(o=>[o.id,(o.customer||'客人')+(o.due?' · '+md(o.due):'')]));
   const body=`<div class="dgrid">${F('配方名稱','name',f.name,'text','placeholder="例如：雨後茉莉"')}${SEL('類型','kind',f.kind,Object.keys(KINDS))}${F('香精濃度 %','conc',f.conc,'number','step="0.5" min="0" max="100"')}${F('總容量 ml','volume',f.volume,'number','step="1" min="0"')}
@@ -367,11 +373,11 @@ function editFormula(f){const isNew=!f;f=f||{id:uid(),name:'',kind:'織物香氛
     <div class="two"><div><h3>香材與滴數</h3><p class="small mute">填試香時的滴數，分次加的可以寫成 3+3+1。系統會依滴數比例，換算成正式調製時每種香材要加幾 ml。</p>${S.materials.length?'':'<p class="small" style="color:var(--warn)">香材庫還是空的，先到「香材庫」新增香材。</p>'}<div id="items">${(f.items&&f.items.length?f.items:[{}]).map(irow).join('')}</div><button type="button" data-addrow>＋ 加一種香材</button><div id="calcOut"></div></div>
     <div><h3>香調金字塔</h3><div id="pyrOut"></div></div></div>
     <h3 style="margin-top:20px">試香紀錄</h3><div class="dgrid" style="margin-top:8px">${TA('噴上 1 小時','h1',f.h1)}${TA('4 小時後','h4',f.h4)}${TA('隔天','d1',f.d1)}${TA('筆記／微調方向','notes',f.notes)}</div>
-    <p style="margin-top:12px"><button type="button" data-act="batch">做好一瓶：依此配方扣除香材庫存</button></p>`;
-  openDlg(isNew?'新配方':'編輯配方',body,()=>{const o=readFormula(f);if(!o.name.trim())o.name='未命名配方';put('formulas',o)},isNew?null:['formulas',f.id]);
+    <label class="dedu"><input type="checkbox" name="deduct" value="1"${f.deducted?'':' checked'}><span>${f.deducted?`已在 ${esc(md(f.deducted))} 扣過庫存${num(f.deductCount)>1?`（共 ${num(f.deductCount)} 瓶）`:''}。<b>再做一瓶</b>的話勾選這裡，儲存時會再扣一次。`:'<b>這瓶已經調好</b>：儲存時自動從香材庫存扣掉這次的用量。只是試香、還沒正式調製的話，取消勾選。'}</span></label>`;
+  openDlg(isNew?'新配方':'編輯配方',body,()=>{const o=readFormula(f);if(!o.name.trim())o.name='未命名配方';if($('#df [name=deduct]')?.checked){deductStock(o);o.deducted=today();o.deductCount=String(num(f.deductCount)+1)}put('formulas',o)},isNew?null:['formulas',f.id]);
   const upd=e=>{if(e&&e.target.name==='kind'&&KINDS[e.target.value]!=null)$('#df [name=conc]').value=KINDS[e.target.value];const c=calc(readFormula(f));$('#calcOut').innerHTML=calcHTML(c);$('#pyrOut').innerHTML=pyrHTML(c)};
-  $('#df').addEventListener('input',upd);$('#df').addEventListener('change',upd);upd();
-  $('#df').__batch=()=>{const c=calc(readFormula(f));let n=0;for(const r of c.rows){if(r.m.id&&r.m.stock!==''&&r.m.stock!=null){put('materials',{...r.m,stock:fix(Math.max(0,num(r.m.stock)-r.ml),2)});n++}}toast(n?`已扣除 ${n} 種香材的庫存`:'這些香材沒有填庫存，不用扣')}}
+  $('#df').addEventListener('input',upd);$('#df').addEventListener('change',upd);upd();}
+
 
 /* ---------- 香材庫 ---------- */
 $('#mt').innerHTML+=TIERS.map(s=>`<option>${s}</option>`).join('');$('#mf').innerHTML+=FAMS.map(s=>`<option>${s}</option>`).join('');
@@ -502,7 +508,7 @@ function openDlg(title,body,save,delInfo){const d=$('#dlg');
   onSave=save;try{d.showModal()}catch(e){d.setAttribute('open','')}}
 const closeDlg=()=>{const d=$('#dlg');try{d.close()}catch(e){d.removeAttribute('open')}};
 document.addEventListener('submit',e=>{if(e.target.id!=='df')return;e.preventDefault();if(onSave&&onSave()===false)return;closeDlg()});
-let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),Math.max(2600,String(m).length*110))}
 const EDIT={formulas:editFormula,materials:editMaterial,orders:editOrder,events:editEvent};
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-edit]');if(!b)return;const ds=b.dataset;
   if('close' in ds)return closeDlg();
