@@ -322,7 +322,7 @@ const FST=['浸泡熟成中','待試香','微調中','完成'];
 const OST=['詢問中','已報價','已付訂金','調製中','熟成中','已出貨','已完成','取消'];
 const OFF=['已出貨','已完成','取消'];
 const ETYPES=['市集','展覽','課程','採購','其他'];
-const DEF={shop:'雲境香氛研究室',contact:'按「複製委託單」後，私訊到 Instagram @yunjing_0714 就完成囉。',dpm:20,formUrl:''};
+const DEF={shop:'雲境香氛研究室',contact:'按「複製委託單」後，私訊到 Instagram @yunjing_0714 就完成囉。',dpm:20};
 
 const S={materials:[],formulas:[],orders:[],events:[],settings:[]};
 
@@ -608,10 +608,10 @@ function editEvent(e,date){const isNew=!e;e=e||{id:uid(),date:date||selDay,type:
 /* ---------- 設定 ---------- */
 function editSettings(){const s=S.settings.find(x=>x.id==='main')||{id:'main'};
   setTimeout(()=>{const w=$('#who2');if(w)w.textContent=auth?.currentUser?.email||'';const f=$('#impFile');if(f)f.onchange=()=>{if(f.files[0])importData(f.files[0])}},0);
-  openDlg('設定',`<div class="dgrid">${F('工作室名稱','shop',s.shop||'','text','placeholder="'+DEF.shop+'"')}${F('每 ml 約幾滴','dpm',s.dpm||'','number','min="1" placeholder="20"')}<label class="f wide"><span>Google 委託表單網址（選填；填了之後，網站首頁會改成連到這個表單）</span><input name="formUrl" type="url" value="${esc(s.formUrl||'')}" placeholder="https://docs.google.com/forms/…"></label>${TA('客人送出委託後看到的話（選填，空白會用預設文字）','contact',s.contact||'')}</div>
+  openDlg('設定',`<div class="dgrid">${F('工作室名稱','shop',s.shop||'','text','placeholder="'+DEF.shop+'"')}${F('每 ml 約幾滴','dpm',s.dpm||'','number','min="1" placeholder="20"')}${TA('客人送出委託後看到的話（選填，空白會用預設文字）','contact',s.contact||'')}</div>
   <div class="card" style="margin-top:14px"><b>帳號</b><p class="small" style="margin:4px 0 10px">目前登入：<span id="who2"></span></p><button type="button" data-act="logout">登出</button></div>
   <div class="card" style="margin-top:10px"><b>備份</b><p class="small mute" style="margin:4px 0 10px">建議每個月下載一次備份。匯入會加回檔案裡的資料（相同項目會被覆蓋）。</p><button type="button" data-act="export">下載備份檔</button> <label class="btn" style="display:inline-flex;align-items:center">匯入備份檔<input type="file" accept="application/json,.json" id="impFile" hidden></label></div>
-  <p class="small mute" style="margin-top:12px">客人填單頁就是網站首頁（網址不加 studio.html），送出後會直接出現在「委託單」，標示「網站新單」。如果改用 Google 表單，可以填在上方網址欄，首頁就會改成連到表單。要把 Google 表單的回覆變成委託單，到試算表複製那幾列，再到「委託單 → 匯入客人委託」貼上。<span hidden>，或打開這個頁面網址後面加上 <b>#order</b> 的頁面。要把回覆變成委託單，到試算表複製那幾列，再到「委託單 → 匯入客人委託」貼上。</span></p>`,()=>{put('settings',{...s,...Object.fromEntries(new FormData($('#df')))})})}
+  <p class="small mute" style="margin-top:12px">客人填單頁就是網站首頁（網址不加 studio.html），送出後會直接出現在「委託單」，標示「網站新單」。如果手上有 Google 表單的回覆要變成委託單，到試算表複製那幾列，再到「委託單 → 匯入客人委託」貼上。</p>`,()=>{put('settings',{...s,...Object.fromEntries(new FormData($('#df')))})})}
 
 /* ---------- 對話框與事件 ---------- */
 let onSave=null;
