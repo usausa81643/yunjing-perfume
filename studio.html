@@ -384,7 +384,8 @@ function startSync(){stopSync();for(const k in S){S[k]=[];loaded[k]=false;unsubs
     err=>{if(err.code==='permission-denied'){stopSync();gate('denied','這個 Google 帳號（'+(auth.currentUser?.email||'')+'）沒有工作室的權限。請換成被加入的帳號登入。')}else setSync('讀取失敗',1)}))}}
 function stopSync(){unsubs.forEach(u=>u());unsubs=[]}
 let provider;
-function login(){provider=provider||new GoogleAuthProvider();$('#gateMsg').textContent='登入中…';
+function login(){location.hash='home'; // 登入後一律先看到圓環首頁
+  provider=provider||new GoogleAuthProvider();$('#gateMsg').textContent='登入中…';
   signInWithPopup(auth,provider).catch(e=>{if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request'].includes(e.code))signInWithRedirect(auth,provider);else $('#gateMsg').textContent=e.code==='auth/popup-closed-by-user'?'':'登入失敗：'+(e.code||e.message)})}
 function connect(){route();
   if(!READY){gate('setup','尚未設定 Firebase：請依照 README 把專案設定貼進 firebase-config.js。');return}
