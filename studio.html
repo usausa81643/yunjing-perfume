@@ -597,7 +597,7 @@ function rOrders(){const t=today();const act=S.orders.filter(o=>!OFF.includes(o.
     ${o.due?`<span class="tag${late?' warn':n!=null&&n<=3&&!OFF.includes(o.status)?' gold':''}">交件 ${md(o.due)}${OFF.includes(o.status)?'':late?' · 逾期 '+(-n)+' 天':' · 剩 '+n+' 天'}</span>`:''}
     <span class="small">${o.collab==='1'?'合作・不收費':priceOf(o)?money(priceOf(o))+(o.price!=null&&String(o.price).trim()!==''?'':'（價目表）')+' · 已收 '+money(o.paid):'未報價'}</span></div>
     <div class="acts"><button data-edit="orders" data-id="${esc(o.id)}">編輯</button><button data-mkf="${esc(o.id)}">為這單建立配方</button></div></article>`}).join('')||'<p class="empty">這個分類沒有委託單。</p>'}
-function editOrder(o){const isNew=!o;o=o||{id:uid(),status:'詢問中',channel:'Instagram',product:'香水',created:today()};
+function editOrder(o){const isNew=!o;o=o||{id:uid(),status:'詢問中',channel:'Instagram',product:'織物香氛',created:today()};
   openDlg(isNew?'新委託':'編輯委託',`<div class="dgrid">${F('客人稱呼','customer',o.customer)}${SEL('聯絡平台','channel',o.channel,['Instagram','LINE','Facebook','其他'])}${F('聯絡帳號','contact',o.contact)}${SEL('品項','product',o.product,['織物香氛','香水','滾珠精油','擴香','固體香膏','其他'].concat(o.product&&!['織物香氛','香水','滾珠精油','擴香','固體香膏','其他'].includes(o.product)?[o.product]:[]))}${F('容量 ml','volume',o.volume,'number','min="0"')}${SEL('委託類型','kind',o.kind,['','單人客製化香氛','動漫角色定製香氛','雲朵獨家製作香氛'].concat(o.kind&&!['單人客製化香氛','動漫角色定製香氛','雲朵獨家製作香氛'].includes(o.kind)?[o.kind]:[]))}${F('使用場合','occasion',o.occasion)}${F('客人預算','budget',o.budget)}
   ${F('金額 NT$（依價目表自動帶入，可修改）','price',o.price!=null&&String(o.price).trim()!==''?o.price:(listPrice(o)||''),'number','min="0"')}<label class="f wide" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" name="collab" value="1" style="width:22px;height:22px"${o.collab==='1'?' checked':''}><span>合作（不收費）：不計入待收款和收入</span></label>${F('已收金額 NT$','paid',o.paid,'number','min="0"')}${F('交件日','due',o.due,'date')}${SEL('狀態','status',o.status,OST)}${TA('喜歡的味道','likes',o.likes)}${TA('不喜歡／過敏','dislikes',o.dislikes)}${TA('備註','notes',o.notes)}</div>`,
   ()=>{const fd=Object.fromEntries(new FormData($('#df')));fd.collab=fd.collab?'1':'0';put('orders',{...o,...fd})},isNew?null:['orders',o.id]);
@@ -836,7 +836,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-edi
   if('addrow' in ds){$('#items').insertAdjacentHTML('beforeend',irow());return}
   if('rmrow' in ds){b.closest('.irow').remove();$('#df').dispatchEvent(new Event('input'));return}
   if(ds.of){oFilter=ds.of;rOrders();return}
-  if(ds.mkf){const o=S.orders.find(x=>x.id===ds.mkf);const kind=Object.keys(KINDS).find(k=>o&&o.kind&&o.kind.includes(k.split(' ')[1]||k))||'淡香精 EDP';
+  if(ds.mkf){const o=S.orders.find(x=>x.id===ds.mkf);const kind=Object.keys(KINDS).find(k=>o&&o.kind&&o.kind.includes(k.split(' ')[1]||k))||'織物香氛';
     editFormula(null);const df=$('#df');df.querySelector('[name=name]').value=(o.customer||'客人')+' 的香水';df.querySelector('[name=orderId]').value=o.id;df.querySelector('[name=kind]').value=kind;df.querySelector('[name=conc]').value=KINDS[kind];if(num(o.volume))df.querySelector('[name=volume]').value=num(o.volume);df.dispatchEvent(new Event('input'));return}
   if(ds.cal){if(ds.cal==='0'){calM=new Date();calM.setDate(1);selDay=today()}else calM=new Date(calM.getFullYear(),calM.getMonth()+Number(ds.cal),1);rCal();return}
   if(ds.day){selDay=ds.day;rCal();return}
