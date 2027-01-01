@@ -34,6 +34,10 @@ input,select,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;b
 textarea{resize:vertical}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>/* 總覽首頁只留圓環和狀態小卡；分頁列與下方清單到其他頁面才出現 */
+body[data-view=home] header.top nav{display:none}
+body[data-view=home] #v-home>.cols{display:none}
+</style>
 </head>
 <body data-view="home">
 
@@ -56,7 +60,7 @@ body[data-view=order] .studio{display:none}
     <span id="sync" class="pill">連線中…</span>
     <button class="set" data-act="settings">設定</button>
     <nav aria-label="主要分頁">
-      <a href="#home">調香台</a><a href="#formulas">配方</a><a href="#stock">成品庫存</a><a href="#materials">香材庫</a><a href="#orders">委託單</a><a href="#calendar">行事曆</a><a href="./" target="_blank" rel="noopener">客人填單頁 ↗</a>
+      <a href="#home">調香台</a><a href="#dash">儀表板</a><a href="#formulas">配方</a><a href="#stock">成品庫存</a><a href="#materials">香材庫</a><a href="#orders">委託單</a><a href="#calendar">行事曆</a><a href="./" target="_blank" rel="noopener">客人填單頁 ↗</a>
     </nav>
   </div>
 </header>
@@ -92,7 +96,63 @@ body[data-view=order] .studio{display:none}
 </style>
 <main>
 <section id="v-home" class="view wrap">
-  <div class="head"><h1 id="hello">今天的調香台</h1><button class="pri" data-new="formulas">＋ 新配方</button></div>
+  <style>
+/* 總覽：中央圓環＋左右兩組入口卡片（參考儀表板佈局，配色沿用米白與乾燥玫瑰） */
+.hub{margin-bottom:28px}
+.hubkpi{display:flex;justify-content:center;gap:clamp(20px,5vw,64px);margin:4px 0 10px;text-align:center}
+.hubkpi span{display:block;font-size:13px;color:var(--mute)}
+.hubkpi b{font-family:"Noto Serif TC",serif;font-size:clamp(24px,3vw,34px);line-height:1.15;color:var(--ink)}.hubkpi b small{font:500 13px "Noto Sans TC",sans-serif;color:var(--mute);margin-left:3px}
+.hubstage{position:relative;height:700px;border-radius:28px;overflow:hidden;
+  background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--plum2) 9%,transparent) 0 210px,transparent 330px),
+   repeating-radial-gradient(circle at 50% 50%,transparent 0 129px,color-mix(in srgb,var(--plum2) 13%,transparent) 129px 130px)}
+.hubgrp{position:absolute;font-size:14px;font-weight:700;color:var(--mute);letter-spacing:.1em}
+.core{position:absolute;left:50%;top:calc(50% + 18px);width:410px;height:410px;transform:translate(-50%,-50%);border-radius:50%;background:var(--card);box-shadow:0 30px 60px -30px color-mix(in srgb,var(--plum2) 40%,transparent),0 0 0 1px var(--line)}
+.ring{position:absolute;inset:0;width:100%;height:100%}
+.coreIn{position:absolute;inset:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.cstat{font-family:"Noto Serif TC",serif;font-size:19px;font-weight:700;display:flex;align-items:center;gap:8px}
+.cstat i{width:20px;height:20px;border-radius:50%;background:var(--ok);display:grid;place-items:center;color:#fff;font-style:normal;font-size:13px}
+.cpair{display:flex;gap:34px}.cpair b{display:block;font-family:"Noto Serif TC",serif;font-size:34px;line-height:1;color:var(--plum2)}.cpair span{font-size:13px;color:var(--mute)}
+.calert{all:unset;box-sizing:border-box;cursor:pointer;width:100%;border-radius:14px;padding:11px 14px;text-align:left;background:var(--mist);border:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:center}
+.calert:focus-visible{outline:2px solid var(--gold)}
+.calert .ai{grid-row:span 2;font-size:22px}.calert b{font-size:15px}.calert small{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.calert.warn{background:color-mix(in srgb,var(--warn) 14%,var(--card));border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+.calert.gold{background:color-mix(in srgb,var(--gold) 14%,var(--card));border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.cfoot{font-size:12px;color:var(--mute)}
+.hcard{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;width:236px;min-height:92px;padding:16px 18px;border-radius:16px;background:var(--card);border:1px solid var(--line);
+  display:flex;align-items:center;gap:14px;box-shadow:0 14px 30px -20px color-mix(in srgb,var(--plum2) 45%,transparent);transition:transform .25s,box-shadow .25s,border-color .25s}
+.hcard:hover{border-color:color-mix(in srgb,var(--plum2) 50%,var(--line));box-shadow:0 18px 36px -18px color-mix(in srgb,var(--plum2) 55%,transparent)}
+.hcard:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.hic{width:44px;height:44px;flex:none;color:var(--plum2)}.hic svg{width:100%;height:100%}
+.htx b{display:block;font-family:"Noto Serif TC",serif;font-size:19px}.htx small{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.hbadge{position:absolute;top:-11px;right:14px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--plum2);color:var(--onplum);white-space:nowrap}
+.hbadge.warn{background:var(--warn);color:#fff}.hbadge.gold{background:var(--gold);color:#fff}
+.hubbar{display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.hsearch{display:flex;gap:6px;flex:0 1 380px}.hsearch input{flex:1}
+.boardh{font-size:22px;margin:8px 0 14px}
+@media(max-width:899px){
+  .hubstage{height:auto;overflow:visible;background:none;display:grid;grid-template-columns:1fr 1fr;gap:16px 10px;padding-top:4px}
+  .hubgrp{display:none}
+  .core{position:relative;left:auto;top:auto;transform:none;grid-column:1/-1;justify-self:center;width:min(380px,100%);height:auto;aspect-ratio:1}
+  .coreIn{inset:14%}
+  .hcard{position:relative;left:auto!important;top:auto!important;transform:none!important;width:auto;min-height:0;padding:14px;gap:10px;flex-direction:column;align-items:flex-start}
+  .hic{width:34px;height:34px}.htx b{font-size:17px}
+}
+@media(max-width:420px){.cpair b{font-size:28px}.coreIn{gap:8px;inset:12%}.cstat{font-size:16px}}
+</style>
+<div class="hub">
+  <div class="hubkpi"><div><span>成品庫存</span><b id="hk1"></b></div><div><span>熟成中</span><b id="hk2"></b></div><div><span>待收款</span><b id="hk3"></b></div></div>
+  <div class="hubstage" id="hubStage">
+    <div class="hubgrp" id="hgL">日常</div><div class="hubgrp" id="hgR">管理</div>
+    <div class="core"><svg class="ring" id="hubRing" viewBox="0 0 200 200" aria-hidden="true"></svg>
+      <div class="coreIn"><div class="cstat" id="hcStat"></div>
+        <div class="cpair"><div><b id="hcA"></b><span>款熟成中</span></div><div><b id="hcB"></b><span>款待試香</span></div></div>
+        <button type="button" class="calert" id="hcAlert"></button>
+        <div class="cfoot" id="hcFoot"></div></div></div>
+    <a href="#formulas" class="hcard" data-side="L" data-i="0"><span class="hbadge" id="hbF" hidden></span><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6L5 18a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3"/><path d="M7.5 14h9"/></svg></span><span class="htx"><b>配方</b><small>調配與試香紀錄</small></span></a><a href="#stock" class="hcard" data-side="L" data-i="1"><span class="hbadge" id="hbK" hidden></span><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v3H9z"/><path d="M8 6h8l1 3v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9z"/><path d="M7 13h10"/></svg></span><span class="htx"><b>成品庫存</b><small>現有香水與出貨</small></span></a><a href="#orders" class="hcard" data-side="L" data-i="2"><span class="hbadge" id="hbO" hidden></span><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></span><span class="htx"><b>委託單</b><small>客人的訂製</small></span></a><a href="#calendar" class="hcard" data-side="L" data-i="3"><span class="hbadge" id="hbC" hidden></span><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></span><span class="htx"><b>行事曆</b><small>市集與交件日</small></span></a><a href="#materials" class="hcard" data-side="R" data-i="0"><span class="hbadge" id="hbM" hidden></span><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c2.5 3.4 5 6.1 5 9a5 5 0 0 1-10 0c0-2.9 2.5-5.6 5-9z"/><path d="M10 13.5a2 2 0 0 0 2 2"/></svg></span><span class="htx"><b>香材庫</b><small>庫存、成本、進貨</small></span></a><a href="./" target="_blank" rel="noopener" class="hcard" data-side="R" data-i="1"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span class="htx"><b>客人填單頁</b><small>打開給客人看的頁面</small></span></a><a href="#dash" class="hcard" data-side="R" data-i="2"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4M4 20h16M8.5 16v-4M13 16V8M17.5 16v-6"/></svg></span><span class="htx"><b>儀表板</b><small>用量、庫存與金額圖表</small></span></a><button type="button" data-act="export" class="hcard" data-side="R" data-i="3"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M12 12v6M9 15l3 3 3-3"/></svg></span><span class="htx"><b>下載備份</b><small>把所有資料存一份</small></span></button>
+  </div>
+  <div class="hubbar"><button class="pri" data-new="formulas">＋ 新配方</button><form class="hsearch" id="hubSearch"><input id="hubQ" type="search" placeholder="搜尋香材或配方名稱" aria-label="搜尋香材或配方"><button>查</button></form></div>
+</div>
+<h2 class="boardh" id="hello">今天的調香台</h2>
   <div class="board stsum" id="board"></div><div class="bopen" id="boardOpen" hidden></div>
   <div class="cols">
     <div class="card"><h3>即將交件</h3><ul id="dueList"></ul></div>
@@ -139,6 +199,43 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--mist)}
 .outlog{list-style:none;margin:6px 0 0;padding:0;font-size:14px}.outlog li{padding:6px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .showall{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-bottom:14px}.showall input{width:20px;height:20px}
 </style>
+<style>
+/* 自訂儀表板：卡片可新增、拖曳、調大小；配色沿用工作室 */
+.dtool{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:16px}.dtool .sp{flex:1}
+.dgrid12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.wd{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px 12px;display:flex;flex-direction:column;gap:8px;min-height:180px;position:relative;box-shadow:0 12px 28px -22px color-mix(in srgb,var(--plum2) 45%,transparent)}
+.wd.w4{grid-column:span 4}.wd.w6{grid-column:span 6}.wd.w8{grid-column:span 8}.wd.w12{grid-column:span 12}
+@media(max-width:900px){.wd.w4,.wd.w6,.wd.w8{grid-column:span 6}}@media(max-width:640px){.wd{grid-column:1/-1!important}}
+.wh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.wh h3{font-size:16px;margin-right:auto}
+.wsrc{font-size:12px;padding:1px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.wbar{display:none;gap:4px;flex-wrap:wrap}.editing .wbar{display:flex}
+.wbar button{min-height:32px;padding:0 10px;font-size:13px}
+.editing .wd{outline:1.5px dashed color-mix(in srgb,var(--plum2) 45%,transparent);outline-offset:3px}
+.wd.drag{opacity:.4}.wd.over{outline:2px solid var(--plum2)!important}
+.wfoot{font-size:12px;color:var(--mute);margin-top:auto}
+.wtab{width:100%;border-collapse:collapse;font-size:14px;background:none}.wtab td,.wtab th{padding:6px 6px;border-bottom:1px solid var(--line);background:none}
+.wtab th{font-size:12px}.wtab .bar2{height:8px;border-radius:4px;background:var(--mist);overflow:hidden;min-width:60px}.wtab .bar2 i{display:block;height:100%;background:var(--plum2)}
+.wtab tr.oth td{color:var(--mute)}.wtab tr.oth .bar2 i{background:var(--mute)}
+.gauge{display:grid;justify-items:center}.gauge svg{width:min(100%,300px);height:auto}
+.gval{font-family:"Noto Serif TC",serif;font-weight:700;fill:var(--ink)}.gsub{fill:var(--mute)}
+.glg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;justify-content:center}.glg span{display:inline-flex;align-items:center;gap:5px}.glg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.vb{display:flex;align-items:flex-end;gap:6px;height:170px;padding-top:18px}.vb div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;min-width:0}
+.vb b{display:block;width:100%;max-width:46px;background:var(--plum2);border-radius:6px 6px 2px 2px;min-height:2px}.vb small{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.vb em{font-style:normal;font-size:11px;color:var(--ink)}
+.bignum{font-family:"Noto Serif TC",serif;font-size:clamp(34px,5vw,52px);font-weight:700;color:var(--plum2);line-height:1.1;margin:auto 0}
+.lights{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.lt{display:flex;align-items:center;gap:10px;background:var(--mist);border-radius:12px;padding:9px 11px;font-size:14px;min-width:0}
+.lt i{width:22px;height:22px;flex:none;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px currentColor;background:currentColor}
+.lt.r{color:var(--warn)}.lt.y{color:var(--gold)}.lt.g{color:var(--ok)}.lt span{color:var(--ink);min-width:0}.lt small{display:block;color:var(--mute);font-size:12px}
+.dcfg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.dcfg .pv{background:var(--mist);border-radius:16px;padding:12px;position:sticky;top:0;align-self:start}
+@media(max-width:760px){.dcfg{grid-template-columns:1fr}}
+.dcfg .wd{min-height:0;box-shadow:none}
+</style>
+<section id="v-dash" class="view wrap" hidden>
+  <div class="head"><h1>儀表板</h1></div>
+  <div class="dtool"><button id="dEdit">編輯版面</button><button class="pri" data-act="dadd" hidden id="dAdd">＋ 新增卡片</button><span class="small mute" id="dCount"></span><span class="sp"></span><button data-act="dreset" hidden id="dReset">恢復建議版面</button></div>
+  <p class="small mute" id="dHint" hidden>拖曳卡片上的「移動」可以換位置，或用 ↑ ↓；「大小」會在 1/3、1/2、2/3、整列之間切換。</p>
+  <div class="dgrid12" id="dGrid"></div>
+</section>
 <section id="v-stock" class="view wrap" hidden>
   <div class="head"><h1>成品庫存</h1></div>
   <div class="sum" id="kSum"></div>
@@ -287,7 +384,8 @@ function startSync(){stopSync();for(const k in S){S[k]=[];loaded[k]=false;unsubs
     err=>{if(err.code==='permission-denied'){stopSync();gate('denied','這個 Google 帳號（'+(auth.currentUser?.email||'')+'）沒有工作室的權限。請換成被加入的帳號登入。')}else setSync('讀取失敗',1)}))}}
 function stopSync(){unsubs.forEach(u=>u());unsubs=[]}
 let provider;
-function login(){provider=provider||new GoogleAuthProvider();$('#gateMsg').textContent='登入中…';
+function login(){location.hash='home'; // 登入後一律先看到圓環首頁
+  provider=provider||new GoogleAuthProvider();$('#gateMsg').textContent='登入中…';
   signInWithPopup(auth,provider).catch(e=>{if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request'].includes(e.code))signInWithRedirect(auth,provider);else $('#gateMsg').textContent=e.code==='auth/popup-closed-by-user'?'':'登入失敗：'+(e.code||e.message)})}
 function connect(){route();
   if(!READY){gate('setup','尚未設定 Firebase：請依照 README 把專案設定貼進 firebase-config.js。');return}
@@ -317,7 +415,7 @@ function pubCatalog(){if(!loaded.materials||!loaded.settings)return;
   const js=JSON.stringify(groups),cur=S.settings.find(x=>x.id==='main')||{id:'main'};if(cur.catalog!==js)put('settings',{...cur,catalog:js})}
 
 /* ---------- 路由 ---------- */
-const VIEWS=['home','formulas','stock','materials','orders','calendar'];
+const VIEWS=['home','dash','formulas','stock','materials','orders','calendar'];
 function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v='home';
   document.body.dataset.view=v;
   for(const s of document.querySelectorAll('.view'))s.hidden=s.id!=='v-'+v;
@@ -325,7 +423,7 @@ function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v='home';
   render()}
 addEventListener('hashchange',route);
 function render(){const v=document.body.dataset.view;$('#shopName').textContent=cfg('shop');
-  ({home:rHome,formulas:rFormulas,stock:rStock,materials:rMaterials,orders:rOrders,calendar:rCal})[v]?.()}
+  ({home:rHome,dash:rDash,formulas:rFormulas,stock:rStock,materials:rMaterials,orders:rOrders,calendar:rCal})[v]?.()}
 
 /* ---------- 調香台 ---------- */
 /* 庫存提醒：有自訂門檻用自訂，否則用「總量」的 1/3；總量＝最近一次進貨後的庫存，或手動填過的最高庫存 */
@@ -346,7 +444,7 @@ function fcard(f){const aged=f.made?Math.max(0,diff(f.made,today())):0;const ag=
 function li(html){return `<li>${html}</li>`}
 let boardOpen='';try{boardOpen=localStorage.getItem('yj-board')||''}catch(e){}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bst]');if(!b)return;boardOpen=boardOpen===b.dataset.bst?'':b.dataset.bst;try{localStorage.setItem('yj-board',boardOpen)}catch(x){}rHome()});
-function rHome(){const d=new Date();$('#hello').textContent=`今天的調香台 · ${d.getMonth()+1}月${d.getDate()}日`;
+function rHome(){try{rHub()}catch(e){console.error(e)}const d=new Date();$('#hello').textContent=`今天的調香台 · ${d.getMonth()+1}月${d.getDate()}日`;
   $('#board').innerHTML=FST.map(st=>{const fs=S.formulas.filter(f=>(f.status||FST[0])===st).sort((a,b)=>String(readyDate(a)).localeCompare(String(readyDate(b))));
     const t0=today(),rdy=fs.filter(f=>readyDate(f)&&readyDate(f)<=t0).length,nx=fs.map(readyDate).filter(x=>x&&x>t0).sort()[0];
     const hint=st===FST[0]?(rdy?`${rdy} 款已熟成`:nx?`最早 ${md(nx)} 可試香`:''):'';
@@ -582,6 +680,144 @@ function stockAdj(f){const h=haveOf(f);
   ()=>{const v=Math.round(num(new FormData($('#df')).get('have')));if(v<0)return toast('瓶數不能小於 0'),false;put('formulas',{...f,adj:String(num(f.adj)+(v-h))});toast(`已調整為 ${v} 瓶`)})}
 function stockLog(f){const outs=(f.outs||[]).map((x,i)=>({x,i})).reverse();
   openDlg(`出貨紀錄：${f.name}`,`<ul class="outlog">${outs.map(({x,i})=>`<li><span><b>${esc(md(x.date))}</b>　${num(x.qty)} 瓶${x.to?' → '+esc(x.to):''}${x.note?'<br><span class="mute">'+esc(x.note)+'</span>':''}</span><button type="button" class="mini" data-kdel="${esc(f.id)}" data-i="${i}">刪除</button></li>`).join('')}</ul>`,()=>{})}
+/* ---------- 總覽圓環 ---------- */
+const polar=(r,a)=>[100+r*Math.cos((a-90)*Math.PI/180),100+r*Math.sin((a-90)*Math.PI/180)];
+const arcP=(r,a0,a1)=>{const [x0,y0]=polar(r,a0),[x1,y1]=polar(r,a1);return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`};
+function layoutHub(){const st=$('#hubStage');if(!st||innerWidth<900)return;const W=st.clientWidth,H=st.clientHeight,cx=W/2,cy=H/2+18,R=Math.min(W*0.355,440),A=[-34,-11,11,34];
+  for(const c of st.querySelectorAll('.hcard')){const a=A[+c.dataset.i],rad=a*Math.PI/180,side=c.dataset.side==='L'?-1:1;
+    c.style.left=(cx+side*R*Math.cos(rad))+'px';c.style.top=(cy+R*Math.sin(rad)*0.98)+'px';c.style.transform=`translate(-50%,-50%) rotate(${side*a*0.16}deg)`}
+  const gl=$('#hgL'),gr=$('#hgR'),gy=cy-R*Math.sin(34*Math.PI/180)*0.98-82,gx=R*Math.cos(34*Math.PI/180);gl.style.left=(cx-gx-110)+'px';gr.style.left=(cx+gx+70)+'px';gl.style.top=gr.style.top=Math.max(6,gy)+'px'}
+addEventListener('resize',()=>{try{layoutHub()}catch(e){}});
+function rHub(){const t=today();
+  const live=S.formulas.filter(f=>['浸泡熟成中','待試香'].includes(f.status)).sort((a,b)=>String(readyDate(a)).localeCompare(String(readyDate(b))));
+  const aging=live.filter(f=>f.status==='浸泡熟成中'),tasting=live.filter(f=>f.status==='待試香'||(f.made&&readyDate(f)<=t));
+  const stock=S.formulas.reduce((a,f)=>a+haveOf(f),0),agingB=aging.reduce((a,f)=>a+Math.max(1,haveOf(f)),0);
+  const act=S.orders.filter(o=>!OFF.includes(o.status)),owe=act.reduce((a,o)=>a+Math.max(0,priceOf(o)-num(o.paid)),0);
+  $('#hk1').innerHTML=`${stock}<small>瓶</small>`;$('#hk2').innerHTML=`${agingB}<small>瓶</small>`;$('#hk3').textContent=money(owe);
+  $('#hcA').textContent=aging.length;$('#hcB').textContent=S.formulas.filter(f=>f.status==='待試香').length;
+  // 圓環：一格一款，填滿＝熟成進度
+  const n=Math.max(live.length,1),gap=live.length>1?4:0,seg=360/n;let svg='';
+  if(!live.length)svg=`<circle cx="100" cy="100" r="90" fill="none" stroke="var(--line)" stroke-width="9"/>`;
+  live.forEach((f,i)=>{const a0=i*seg+gap/2,a1=(i+1)*seg-gap/2-(live.length===1?0.01:0);const ag=num(f.aging)||1,p=f.status==='待試香'?1:Math.min(1,Math.max(0,diff(f.made||t,t)/ag)),done=p>=1;
+    svg+=`<path d="${arcP(90,a0,a1)}" fill="none" stroke="color-mix(in srgb,var(--plum2) 14%,var(--mist))" stroke-width="9" stroke-linecap="butt"><title>${esc(f.name)}</title></path>`;
+    if(p>0)svg+=`<path d="${arcP(90,a0,a0+(a1-a0)*p)}" fill="none" stroke="${done?'var(--gold)':'var(--plum2)'}" stroke-width="9"><title>${esc(f.name)}：${done?'可以試香':Math.round(p*100)+'%'}</title></path>`});
+  $('#hubRing').innerHTML=svg;
+  $('#hcStat').innerHTML=live.length?`<i>✓</i>香氛靜靜熟成中`:'目前沒有在熟成的香水';
+  // 最需要處理的一件事
+  const late=act.filter(o=>o.due&&o.due<t),soon=act.filter(o=>o.due&&o.due>=t&&diff(t,o.due)<=3).sort((a,b)=>a.due.localeCompare(b.due)),low=S.materials.filter(isLow);
+  const al=$('#hcAlert');let A;
+  if(late.length)A=['warn','⚠',`${late.length} 張委託已逾期`,late.map(o=>o.customer).join('、'),'orders'];
+  else if(tasting.length)A=['gold','✦',`${tasting.length} 款可以試香了`,tasting.map(f=>f.name).join('、'),'tasting'];
+  else if(soon.length)A=['gold','◷',`${soon[0].customer||'客人'} 的委託 ${diff(t,soon[0].due)||'今天'}${diff(t,soon[0].due)?' 天後':''}交件`,soon.length>1?`另有 ${soon.length-1} 張也快到了`:'',  'orders'];
+  else if(low.length)A=['gold','◔',`${low.length} 種香材快用完`,low.map(m=>m.name).join('、'),'materials'];
+  else A=['','☁','一切都很順利','沒有逾期的委託，香材也都還夠',''];
+  al.className='calert '+A[0];al.dataset.go=A[4];al.innerHTML=`<span class="ai">${A[1]}</span><b>${esc(A[2])}</b><small>${esc(A[3])}</small>`;
+  const d=new Date();$('#hcFoot').textContent=`更新於 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  // 卡片提示
+  const badge=(id,txt,cls='')=>{const b=$('#'+id);if(!b)return;b.hidden=!txt;b.textContent=txt||'';b.className='hbadge'+(cls?' '+cls:'')};
+  badge('hbF',tasting.length?`${tasting.length} 款可試香`:'','gold');badge('hbK',stock?`${stock} 瓶`:'');
+  badge('hbO',late.length?`${late.length} 張逾期`:act.length?`${act.length} 件進行中`:'',late.length?'warn':'');
+  badge('hbM',low.length?`${low.length} 種快用完`:'','gold');
+  const ev=S.events.filter(e=>e.date>=t&&diff(t,e.date)<=7).sort((a,b)=>a.date.localeCompare(b.date))[0];badge('hbC',ev?(diff(t,ev.date)?`${diff(t,ev.date)} 天後：${ev.title}`:`今天：${ev.title}`):'');
+  requestAnimationFrame(()=>{try{layoutHub()}catch(e){}})}
+$('#hcAlert').addEventListener('click',e=>{const g=e.currentTarget.dataset.go;if(g==='tasting')$('#board').scrollIntoView({behavior:'smooth',block:'start'});else if(g)location.hash=g});
+$('#hubSearch').addEventListener('submit',e=>{e.preventDefault();const q=$('#hubQ').value.trim();if(!q)return;
+  const inMat=S.materials.some(m=>String(m.name).includes(q)||String(m.desc||'').toLowerCase().includes(q.toLowerCase()));
+  if(inMat){location.hash='materials';setTimeout(()=>{$('#mq').value=q;rMaterials()},50)}else{location.hash='formulas';setTimeout(()=>{$('#fq').value=q;rFormulas()},50)}});
+/* ---------- 自訂儀表板 ---------- */
+const DPAL=['var(--plum2)','#d29aa3','var(--gold)','#8fa58a','#a993c4','#d6b48a','#7fa6b5','#c7a1a1'];
+function usageRows(){const dpm=num(cfg('dpm'))||20,out=[];for(const f of S.formulas){const c=calc(f),n=num(f.deductCount)+num(f.adj);for(const r of c.rows)out.push({name:r.m.name,family:r.m.family||'未分類',formula:f.name||'未命名',ml:r.drops/dpm+r.ml*Math.max(0,n),drops:r.drops})}return out}
+const SRC={
+ materials:{label:'香材庫',rows:()=>S.materials,by:{family:['香調分類',m=>m.family||'未分類'],tier:['調性',m=>m.tier||'—'],supplier:['供應商',m=>String(m.supplier||'').trim()||'未填'],name:['香材',m=>m.name]},
+   ms:{count:['香材數',()=>1,'種'],stock:['庫存',m=>num(m.stock),'ml'],value:['庫存價值',m=>num(m.stock)*num(m.cost),'NT$']}},
+ usage:{label:'香材用量',rows:usageRows,by:{name:['香材',r=>r.name],family:['香調分類',r=>r.family],formula:['配方',r=>r.formula]},
+   ms:{ml:['用量',r=>r.ml,'ml'],drops:['試香滴數',r=>r.drops,'滴']}},
+ formulas:{label:'配方',rows:()=>S.formulas,by:{status:['狀態',f=>f.status||'—'],kind:['類型',f=>f.kind||'—'],name:['配方',f=>f.name||'未命名']},
+   ms:{count:['配方數',()=>1,'款'],bottles:['成品瓶數',f=>haveOf(f),'瓶'],cost:['材料成本／瓶',f=>calc(f).cost,'NT$']}},
+ orders:{label:'委託單',rows:()=>S.orders.filter(o=>o.status!=='取消'),by:{status:['狀態',o=>o.status||'—'],kind:['委託類型',o=>o.kind||'—'],customer:['客人',o=>o.customer||'—'],channel:['聯絡平台',o=>o.channel||'—'],month:['月份',o=>String(o.created||o.due||'').slice(0,7)||'未填']},
+   ms:{count:['件數',()=>1,'件'],amount:['金額',o=>priceOf(o),'NT$'],owe:['待收款',o=>OFF.includes(o.status)?0:Math.max(0,priceOf(o)-num(o.paid)),'NT$']}}};
+const WTYPE={table:'排行表',gauge:'半圓圖',bars:'長條圖',number:'大數字',lights:'燈號'};
+const LIGHT={low:'香材庫存',late:'委託交件',ready:'熟成到期'};
+const DDEF=[{type:'table',src:'usage',by:'name',ms:'ml',top:8,other:true,w:6,title:'香材用量排行'},{type:'gauge',src:'formulas',by:'status',ms:'bottles',top:5,other:true,w:6,center:'sum',title:'成品庫存（依狀態）'},
+ {type:'lights',light:'low',w:4,title:'香材庫存燈號'},{type:'gauge',src:'orders',by:'kind',ms:'count',top:5,other:true,w:4,center:'sum',title:'委託單類型'},{type:'number',src:'orders',ms:'owe',w:4,title:'待收款'},
+ {type:'bars',src:'orders',by:'month',ms:'amount',top:12,other:false,w:12,title:'每月委託金額'}].map((c,i)=>({id:'d'+i,...c}));
+const dDoc=()=>S.settings.find(x=>x.id==='dashboard');
+function getDash(){try{const c=JSON.parse(dDoc()?.cards||'null');if(Array.isArray(c))return c}catch(e){}return DDEF.map(c=>({...c}))}
+function saveDash(cards){put('settings',{...(dDoc()||{id:'dashboard'}),id:'dashboard',cards:JSON.stringify(cards)})}
+const fmtV=(v,u)=>u==='NT$'?money(v):u==='ml'?fix(v,2)+' ml':fix(v)+' '+u;
+function agg(c){const S0=SRC[c.src]||SRC.materials,B=S0.by[c.by]||Object.values(S0.by)[0],M=S0.ms[c.ms]||Object.values(S0.ms)[0],m=new Map();let total=0;
+  for(const r of S0.rows()){const k=String(B[1](r)),v=num(M[1](r));total+=v;m.set(k,(m.get(k)||0)+v)}
+  let list=[...m].map(([k,v])=>({k,v})).filter(x=>x.v);list.sort(c.by==='month'?(a,b)=>a.k.localeCompare(b.k):(a,b)=>b.v-a.v);
+  const top=Math.max(1,num(c.top)||5);if(c.by==='month')list=list.slice(-top);else if(list.length>top){const rest=list.slice(top).reduce((a,x)=>a+x.v,0);list=list.slice(0,top);if(c.other&&rest)list.push({k:'其他',v:rest,oth:true})}
+  return {list,total,unit:M[2],mlabel:M[0],blabel:B[0],slabel:S0.label}}
+const autoTitle=c=>c.type==='lights'?LIGHT[c.light||'low']+'燈號':(SRC[c.src]?.label||'')+(c.type==='number'?'：':'：依')+(c.type==='number'?'':(SRC[c.src]?.by[c.by]?.[0]||''))+(c.type==='number'?'':'看')+(SRC[c.src]?.ms[c.ms]?.[0]||'');
+function wBody(c){
+  if(c.type==='lights'){const t=today();let L=[];
+    if((c.light||'low')==='low')L=S.materials.filter(m=>hasStock(m)&&num(m.stock)<=alertOf(m)*1.5).map(m=>({c:num(m.stock)<=alertOf(m)?'r':'y',t:m.name,s:`剩 ${fix(num(m.stock))} ml`}));
+    if(c.light==='late')L=S.orders.filter(o=>!OFF.includes(o.status)&&o.due&&diff(t,o.due)<=3).map(o=>({c:o.due<t?'r':'y',t:o.customer||'客人',s:o.due<t?`逾期 ${-diff(t,o.due)} 天`:`${diff(t,o.due)||'今天'}${diff(t,o.due)?' 天後':''}交件`}));
+    if(c.light==='ready')L=S.formulas.filter(f=>['浸泡熟成中','待試香'].includes(f.status)).map(f=>{const r=readyDate(f),ok=f.status==='待試香'||(r&&r<=t);return {c:ok?'y':'g',t:f.name,s:ok?'可以試香':`${md(r)} 熟成`}});
+    L.sort((a,b)=>'ryg'.indexOf(a.c)-'ryg'.indexOf(b.c));const bad=L.filter(x=>x.c==='r').length;
+    return {h:L.length?`<div class="lights">${L.map(x=>`<div class="lt ${x.c}"><i></i><span>${esc(x.t)}<small>${esc(x.s)}</small></span></div>`).join('')}</div>`:'<div class="lt g"><i></i><span>全部正常</span></div>',f:`燈號 ${L.length} 個${bad?` · 紅燈 ${bad}`:''}`}}
+  const a=agg(c),f=`${a.slabel} · 依${a.blabel}看${a.mlabel}`;
+  if(c.type==='number')return {h:`<div class="bignum">${esc(fmtV(a.total,a.unit))}</div>`,f:`${a.slabel} · ${a.mlabel}總和`};
+  if(!a.list.length)return {h:'<p class="empty">還沒有資料</p>',f};
+  const max=Math.max(...a.list.map(x=>x.v));
+  if(c.type==='table')return {h:`<table class="wtab"><thead><tr><th>#</th><th>${esc(a.blabel)}</th><th class="n">${esc(a.mlabel)}</th><th>比例</th></tr></thead><tbody>${a.list.map((x,i)=>`<tr class="${x.oth?'oth':''}"><td class="mute">${x.oth?'':i+1}</td><td>${esc(x.k)}</td><td class="n">${esc(fmtV(x.v,a.unit))}</td><td><div class="bar2"><i style="width:${(x.v/max*100).toFixed(1)}%"></i></div></td></tr>`).join('')}</tbody></table>`,f};
+  if(c.type==='bars')return {h:`<div class="vb">${a.list.map(x=>`<div title="${esc(x.k)}：${esc(fmtV(x.v,a.unit))}"><em>${esc(a.unit==='NT$'?Math.round(x.v).toLocaleString('zh-TW'):fix(x.v))}</em><b style="height:${Math.max(2,x.v/max*100).toFixed(1)}%;${x.oth?'background:var(--mute)':''}"></b><small>${esc(x.k)}</small></div>`).join('')}</div>`,f};
+  // 半圓圖
+  const tot=a.list.reduce((s,x)=>s+x.v,0)||1,hi=String(c.hi||'').trim(),pid='h'+String(c.id||'p').replace(/\W/g,'');let ang=180,paths='';
+  const P=(r,deg)=>[100+r*Math.cos(deg*Math.PI/180),100+r*Math.sin(deg*Math.PI/180)];
+  a.list.forEach((x,i)=>{const sw=x.v/tot*180,a0=ang,a1=ang+sw-(a.list.length>1?1.2:0);ang+=sw;if(a1<=a0)return;const [x0,y0]=P(76,a0),[x1,y1]=P(76,a1);
+    const col=x.oth?'var(--mute)':DPAL[i%DPAL.length];x.col=col;const isH=hi&&x.k===hi;
+    paths+=`<path d="M${x0.toFixed(2)} ${y0.toFixed(2)}A76 76 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}" stroke="${isH?`url(#${pid})`:col}" stroke-width="24" fill="none"><title>${esc(x.k)}：${esc(fmtV(x.v,a.unit))}</title></path>`});
+  const hx=a.list.find(x=>x.k===hi),cv=c.center==='hi'&&hx?Math.round(hx.v/tot*1000)/10+'%':fmtV(a.total,a.unit),cs=c.center==='hi'&&hx?hi+' 比例':'總和';
+  return {h:`<div class="gauge"><svg viewBox="0 0 200 118"><defs><pattern id="${pid}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--warn)"/><rect width="3" height="6" fill="color-mix(in srgb,var(--warn) 45%,var(--card))"/></pattern></defs>${paths}<text x="100" y="96" text-anchor="middle" class="gval" font-size="${cv.length>9?17:24}">${esc(cv)}</text><text x="100" y="112" text-anchor="middle" class="gsub" font-size="9">${esc(cs)}</text></svg>
+   <div class="glg">${a.list.map(x=>`<span><i style="background:${x.k===hi?'var(--warn)':x.col||'var(--mute)'}"></i>${esc(x.k)} <b>${esc(fmtV(x.v,a.unit))}</b> <span class="mute">${(x.v/tot*100).toFixed(1)}%</span></span>`).join('')}</div></div>`,f}}
+function wCard(c,i,n,edit){const b=wBody(c);
+  return `<article class="wd w${c.w||6}" data-wid="${esc(c.id)}"${edit?' draggable="true"':''}><div class="wh"><span class="wsrc">${esc(c.type==='lights'?'燈號':WTYPE[c.type])}</span><h3>${esc(c.title||autoTitle(c))}</h3>
+   ${edit?`<div class="wbar"><button data-dw="move" title="拖曳移動">⠿ 移動</button><button data-dw="size">大小</button><button data-dw="up"${i?'':' disabled'}>↑</button><button data-dw="down"${i<n-1?'':' disabled'}>↓</button><button data-dw="cfg">設定</button><button data-dw="dup">複製</button><button data-dw="del">移除</button></div>`:''}</div>${b.h}<div class="wfoot">${esc(b.f)}</div></article>`}
+let dEditing=false;
+function rDash(){const cards=getDash(),g=$('#dGrid');g.classList.toggle('editing',dEditing);
+  g.innerHTML=cards.map((c,i)=>wCard(c,i,cards.length,dEditing)).join('')||'<p class="empty">還沒有卡片，按「編輯版面」→「＋ 新增卡片」。</p>';
+  $('#dEdit').textContent=dEditing?'完成編輯':'編輯版面';$('#dEdit').className=dEditing?'pri':'';for(const id of ['dAdd','dReset','dHint'])$('#'+id).hidden=!dEditing;
+  $('#dCount').textContent=dEditing?`${cards.length} / 20 張卡片`:''}
+$('#dEdit').addEventListener('click',()=>{dEditing=!dEditing;rDash()});
+function dMut(fn){const cards=getDash();fn(cards);saveDash(cards);rDash()}
+function dCfg(c,isNew){c={type:'table',src:'materials',by:'family',ms:'stock',top:5,other:true,w:6,center:'sum',...c};
+  const o=(obj,v)=>Object.entries(obj).map(([k,x])=>`<option value="${k}"${k===v?' selected':''}>${esc(Array.isArray(x)?x[0]:x)}</option>`).join('');
+  openDlg(isNew?'新增卡片':'設定卡片',`<div class="dcfg"><div class="dgrid" style="grid-template-columns:1fr 1fr">
+   <label class="f"><span>卡片類型</span><select name="type">${o(WTYPE,c.type)}</select></label><label class="f"><span>寬度</span><select name="w">${o({4:'1/3',6:'1/2',8:'2/3',12:'整列'},String(c.w))}</select></label>
+   <label class="f wide" data-for="lights"><span>燈號看什麼</span><select name="light">${o(LIGHT,c.light||'low')}</select></label>
+   <label class="f" data-not="lights"><span>資料</span><select name="src">${o(Object.fromEntries(Object.entries(SRC).map(([k,v])=>[k,v.label])),c.src)}</select></label>
+   <label class="f" data-not="lights number"><span>依什麼分組</span><select name="by"></select></label>
+   <label class="f" data-not="lights"><span>看什麼數字</span><select name="ms"></select></label>
+   <label class="f" data-not="lights number"><span>前幾名</span><input name="top" type="number" min="1" max="20" value="${esc(c.top)}"></label>
+   <label class="f wide" data-not="lights number bars" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="other" value="1" style="width:20px;height:20px"${c.other?' checked':''}><span>畫出「其他」（前幾名以外合成一段）</span></label>
+   <label class="f" data-for="gauge"><span>看哪一段的比例</span><input name="hi" list="dHiList" value="${esc(c.hi||'')}" placeholder="例如 已完成"><datalist id="dHiList"></datalist></label>
+   <label class="f" data-for="gauge"><span>中間顯示</span><select name="center">${o({sum:'總和',hi:'那一段的比例'},c.center)}</select></label>
+   <label class="f wide"><span>標題</span><input name="title" value="${esc(c.title||'')}" placeholder="空白＝自動產生"></label></div>
+   <div class="pv"><b class="small">預覽</b><div id="dPv" style="margin-top:8px"></div><p class="small mute" style="margin:8px 0 0">用目前工作室的資料實際算一次。</p></div></div>`,
+  ()=>{const n=dRead(c);dMut(cards=>{const i=cards.findIndex(x=>x.id===n.id);if(i>=0)cards[i]=n;else{if(cards.length>=20){toast('最多 20 張卡片');return}cards.push(n)}})});
+  const df=$('#df');const sync=e=>{const t=df.querySelector('[name=type]').value,sk=df.querySelector('[name=src]').value,S0=SRC[sk];
+    if(!e||e.target.name==='src'){const bs=df.querySelector('[name=by]'),mm=df.querySelector('[name=ms]'),bv=bs.value||c.by,mv=mm.value||c.ms;bs.innerHTML=o(S0.by,S0.by[bv]?bv:Object.keys(S0.by)[0]);mm.innerHTML=o(S0.ms,S0.ms[mv]?mv:Object.keys(S0.ms)[0])}
+    for(const el of df.querySelectorAll('[data-for]'))el.hidden=!el.dataset.for.split(' ').includes(t);for(const el of df.querySelectorAll('[data-not]'))el.hidden=el.dataset.not.split(' ').includes(t);
+    const n=dRead(c);if(t==='gauge')$('#dHiList').innerHTML=agg(n).list.map(x=>`<option value="${esc(x.k)}"></option>`).join('');$('#dPv').innerHTML=wCard({...n,id:'pv'},0,1,false)};
+  df.addEventListener('input',sync);df.addEventListener('change',sync);sync()}
+function dRead(c){const fd=Object.fromEntries(new FormData($('#df')));return {id:c.id||('w'+Date.now().toString(36)),type:fd.type,w:+fd.w||6,light:fd.light,src:fd.src,by:fd.by,ms:fd.ms,top:+fd.top||5,other:!!fd.other,hi:String(fd.hi||'').trim(),center:fd.center||'sum',title:String(fd.title||'').trim()}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dw]');if(!b)return;const id=b.closest('.wd')?.dataset.wid,a=b.dataset.dw;if(!id||a==='move')return;
+  if(a==='del'&&!b.dataset.armed){b.dataset.armed=1;b.textContent='確定移除？';return}
+  if(a==='cfg'){const c=getDash().find(x=>x.id===id);if(c)dCfg(c,false);return}
+  dMut(cards=>{const i=cards.findIndex(x=>x.id===id);if(i<0)return;
+    if(a==='size'){const W=[4,6,8,12];cards[i].w=W[(W.indexOf(cards[i].w||6)+1)%W.length]}
+    if(a==='up'&&i>0)[cards[i-1],cards[i]]=[cards[i],cards[i-1]];if(a==='down'&&i<cards.length-1)[cards[i+1],cards[i]]=[cards[i],cards[i+1]];
+    if(a==='dup'){if(cards.length>=20)return toast('最多 20 張卡片');cards.splice(i+1,0,{...cards[i],id:'w'+Date.now().toString(36),title:cards[i].title?cards[i].title+'（複製）':''})}
+    if(a==='del')cards.splice(i,1)})});
+let dDrag=null;
+document.addEventListener('dragstart',e=>{const w=e.target.closest?.('.wd[draggable]');if(!w)return;dDrag=w.dataset.wid;w.classList.add('drag');try{e.dataTransfer.setData('text/plain',dDrag)}catch(x){}});
+document.addEventListener('dragover',e=>{const w=e.target.closest?.('.wd[draggable]');if(!w||!dDrag)return;e.preventDefault();document.querySelectorAll('.wd.over').forEach(x=>x.classList.remove('over'));if(w.dataset.wid!==dDrag)w.classList.add('over')});
+document.addEventListener('dragend',()=>{dDrag=null;document.querySelectorAll('.wd.drag,.wd.over').forEach(x=>x.classList.remove('drag','over'))});
+document.addEventListener('drop',e=>{const w=e.target.closest?.('.wd[draggable]');if(!w||!dDrag)return;e.preventDefault();const to=w.dataset.wid,from=dDrag;dDrag=null;if(to===from)return rDash();
+  dMut(cards=>{const i=cards.findIndex(x=>x.id===from);const [c]=cards.splice(i,1);const j=cards.findIndex(x=>x.id===to);cards.splice(j,0,c)})});
 const EDIT={formulas:editFormula,materials:editMaterial,orders:editOrder,events:editEvent};
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-edit]');if(!b)return;const ds=b.dataset;
   if('close' in ds)return closeDlg();
@@ -606,7 +842,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-edi
   if(ds.day){selDay=ds.day;rCal();return}
   const a=ds.act;
   if(a==='settings')editSettings();else if(a==='paste')pasteOrder();else if(a==='batch'){$('#df').__batch&&$('#df').__batch()}
-  else if(a==='login')login();else if(a==='buy'){$('#df').__buy&&$('#df').__buy()}else if(a==='bulkdesc')bulkDesc();else if(a==='logout')signOut(auth);else if(a==='export')exportData();else if(a==='seed')seedMaterials();
+  else if(a==='login')login();else if(a==='dadd'){if(getDash().length>=20)toast('最多 20 張卡片');else dCfg({},true)}else if(a==='dreset'){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='確定恢復？';}else{saveDash(DDEF.map(c=>({...c})));rDash()}}else if(a==='buy'){$('#df').__buy&&$('#df').__buy()}else if(a==='bulkdesc')bulkDesc();else if(a==='logout')signOut(auth);else if(a==='export')exportData();else if(a==='seed')seedMaterials();
 });
 document.addEventListener('change',e=>{const s=e.target.closest('[data-ost]');if(!s)return;const o=S.orders.find(x=>x.id===s.dataset.ost);if(o)put('orders',{...o,status:s.value})});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-edit]'))e.target.click()});
