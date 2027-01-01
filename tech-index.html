@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>雲境香氛研究室｜香氛委託單（科技感預覽）</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="雲境香氛研究室：單人客製化香氛、動漫角色定製香氛、雲朵獨家製作香氛，線上填寫香氛委託單。">
+<meta name="theme-color" content="#f7f5f1" id="themeColor">
+<meta property="og:title" content="雲境香氛研究室｜香氛委託單">
+<meta property="og:description" content="單人客製化香氛、動漫角色定製香氛、雲朵獨家製作香氛。告訴我你喜歡的味道，我為你調一支只屬於你的香。">
+<meta property="og:image" content="icon-512.png">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<script>
+/* 先決定主題再畫畫面，避免閃一下：記住的選擇 > 手機系統設定 */
+(function(){var t=null;try{t=localStorage.getItem('yj-theme')}catch(e){}
+  if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+  document.documentElement.dataset.theme=t;})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 溫柔、精緻　IDEA: 一張訂香卡，先選服務再填單　PICTURE: logo 頁首＋三張服務卡
+   COLOUR+TYPE: 米白＋乾燥玫瑰；深色版為近黑＋淡玫瑰；Noto Serif TC＋Noto Sans TC　LAYOUT: 單欄 680px */
+:root{color-scheme:light;--bg:#f7f5f1;--card:#fffdf9;--ink:#3b2b2c;--mute:#87716f;--head:#efe5e1;--rose:#a5585c;--onrose:#fff;--mist:#f1e7e4;--line:#e6d8d4;--focus:#b0700f;--warn:#b3412f}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121011;--card:#1c1819;--ink:#f3e7e5;--mute:#b3a09e;--head:#1a1516;--rose:#e3a6a9;--onrose:#2a1517;--mist:#241d1f;--line:#3a2e2f;--focus:#f0b45a;--warn:#f08a76}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;transition:background-color .25s,color .25s}
+h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.2;text-wrap:balance;margin:0}
+button,.btn{font:inherit;font-size:15px;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap}
+.pri{background:var(--rose);border-color:var(--rose);color:var(--onrose)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;background:var(--head);padding:calc(clamp(40px,6vw,64px) + env(safe-area-inset-top)) max(5vw,16px) clamp(28px,4vw,44px);text-align:center;border-bottom:1px solid var(--line)}
+.hero .in{max-width:680px;margin:0 auto}
+.logo{width:min(360px,74vw);height:auto;display:block;margin:0 auto}
+.logo-d{display:none}:root[data-theme=dark] .logo-l{display:none}:root[data-theme=dark] .logo-d{display:block}
+.hero p{margin:16px auto 0;max-width:30em;color:var(--mute)}
+.socials{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+.out{color:var(--rose);border-color:var(--rose);background:transparent}
+.theme{position:absolute;top:calc(12px + env(safe-area-inset-top));right:max(3vw,12px);min-height:40px;padding:0 14px;font-size:14px;background:var(--card)}
+.theme svg{width:18px;height:18px}
+</style>
+<header class="hero"><div class="in">
+  <button class="theme" id="themeBtn" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path id="themeIco" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span id="themeTxt">深色模式</span></button>
+  <h1 class="sr" id="shop">雲境香氛研究室</h1>
+  <img src="logo-stack.png" alt="雲境香氛研究室 Yunjing Fragrance Lab" class="logo logo-l">
+  <img src="logo-stack-light.png" alt="" aria-hidden="true" class="logo logo-d">
+  <p>香氛委託單｜告訴我你喜歡的味道，我為你調一支只屬於你的香。</p>
+  <div class="socials"><a class="btn out" href="https://www.instagram.com/yunjing_0714/" target="_blank" rel="noopener">Instagram @yunjing_0714</a><a class="btn out" href="https://line.me/R/ti/p/@258tkrfz" target="_blank" rel="noopener">LINE 官方帳號 @258tkrfz</a></div>
+</div></header>
+
+<style>
+main{max-width:680px;margin:0 auto;padding:28px max(4vw,16px) calc(56px + env(safe-area-inset-bottom))}
+.pick h2{font-size:24px;margin-bottom:6px}.pick>p{margin:0 0 18px;color:var(--mute)}
+.svc{display:grid;gap:12px}
+.sv{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;transition:border-color .2s,transform .2s}
+.sv:hover{border-color:var(--rose);transform:translateY(-1px)}.sv:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.sv .ic{width:56px;height:56px;border-radius:50%;background:var(--mist);display:grid;place-items:center;color:var(--rose)}.sv .ic svg{width:28px;height:28px}
+.sv h3{font-size:19px}.sv p{margin:4px 0 0;font-size:14px;color:var(--mute);line-height:1.55}
+.sv .go{color:var(--rose);font-size:22px}
+.from{display:block;margin-top:6px;font-size:14px;font-weight:700;color:var(--rose)}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:14px;margin-top:6px}.total b{font-family:"Noto Serif TC",serif;font-size:26px;color:var(--rose)}
+</style>
+<main>
+  <section class="pick" id="pick">
+    <h2>請選擇委託類型</h2>
+    <p>選好類型後，再填寫委託內容。</p>
+    <div class="svc">
+      <button class="sv" data-svc="single"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3 4 6 7.2 6 10.5A6 6 0 0 1 6 13.5C6 10.2 9 7 12 3z"/></svg></span><span><h3>單人客製化香氛</h3><p>依照你喜歡的香調，調一支只屬於你的香氛。<span class="from">NT$550 起</span></p></span><span class="go" aria-hidden="true">→</span></button>
+      <button class="sv" data-svc="anime"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.4 5.6L20 9.3l-4.3 3.9 1.3 5.8L12 16l-5 3 1.3-5.8L4 9.3l5.6-.7z"/></svg></span><span><h3>動漫角色定製香氛</h3><p>將喜愛的角色形象與個性，轉化成專屬於你的氣味。<span class="from">NT$500 起</span></p></span><span class="go" aria-hidden="true">→</span></button>
+      <button class="sv" data-svc="cloud"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.1 9.1 4.5 4.5 0 0 0 7 18z"/><circle cx="10" cy="14" r=".6" fill="currentColor"/><circle cx="14" cy="14" r=".6" fill="currentColor"/></svg></span><span><h3>雲朵獨家製作香氛</h3><p>雲境的獨家原創香氛，由我依靈感所調製<span class="from">NT$450 起</span></p></span><span class="go" aria-hidden="true">→</span></button>
+    </div>
+  </section>
+
+<style>
+.fhead{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-bottom:20px}
+.back{min-height:38px;padding:0 14px;font-size:14px;background:transparent}
+.fhead h2{font-size:26px}.fhead p{margin:0;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px}
+.f{display:flex;flex-direction:column;gap:4px}.f>span{font-size:14px;font-weight:500}.wide{grid-column:1/-1}
+.req{color:var(--warn)}.hint{font-weight:400;color:var(--mute);font-size:13px}
+.incl{background:var(--mist);border-radius:14px;padding:14px 18px}.incl b{font-weight:700}.incl ul{margin:6px 0 0;padding-left:1.3em}.incl li{margin:2px 0}
+.fams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:8px}
+.fam{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);cursor:pointer}
+.fam:has(input:checked){border-color:var(--rose);background:var(--mist)}
+.fam input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--rose)}
+.fam b{display:block;font-weight:500}.fam small{display:block;color:var(--mute);font-size:13px;line-height:1.5;margin-top:2px}
+.scents{display:grid;gap:10px}
+.sc{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--card);cursor:pointer}
+.sc:has(input:checked){border-color:var(--rose);background:var(--mist)}
+.sc input{width:20px;height:20px;margin:4px 0 0;accent-color:var(--rose)}
+.sc h3{font-size:20px}.sc .story{margin:8px 0 10px;font-size:14px;line-height:1.75;color:var(--mute);white-space:pre-line}
+.sc .notes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}.sc .notes b{font-weight:500;margin-right:2px}
+.sc .notes span{padding:2px 10px;border-radius:999px;background:var(--mist);border:1px solid var(--line)}
+.sc:has(input:checked) .notes span{background:var(--card)}
+.note{font-size:14px;color:var(--mute)}
+.err{color:var(--warn);font-size:14px;min-height:1.5em}
+.done{background:var(--mist);border-radius:18px;padding:28px 22px;text-align:center}.done h2{font-size:26px;margin-bottom:10px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+</style>
+  <form id="of" novalidate hidden>
+    <div class="fhead"><button type="button" class="back" data-back>← 重新選擇類型</button><h2 id="svcTitle"></h2><p id="svcDesc"></p></div>
+    <div class="grid">
+      <label class="f"><span>稱呼 <span class="req">*</span></span><input name="customer" maxlength="50" autocomplete="name"></label>
+      <label class="f"><span>聯絡平台</span><select name="channel"><option>Instagram</option><option>LINE</option></select></label>
+      <label class="f wide"><span>聯絡帳號 <span class="req">*</span></span><input name="contact" maxlength="100" placeholder="IG 帳號或 LINE ID"></label>
+      <label class="f wide only-anime"><span>作品名稱 <span class="req">*</span></span><input name="work" maxlength="60" placeholder="例如：鬼滅之刃"></label>
+      <label class="f wide only-anime"><span>角色名稱 <span class="req">*</span></span><input name="chara" maxlength="60" placeholder="例如：竈門炭治郎"></label>
+      <label class="f wide only-anime"><span>角色圖片 <span class="req">*</span><span class="hint">　貼上圖片連結；沒有連結的話，填「私訊提供」並在送出後私訊圖片給我</span></span><input name="pic" maxlength="250" placeholder="例如：https://… 或 私訊提供"></label>
+      <label class="f wide only-anime"><span>角色個性或形象 <span class="req">*</span></span><textarea name="persona" rows="3" maxlength="250" placeholder="例如：溫柔但堅強、總是穿著白色和服、給人清晨陽光的感覺"></textarea></label>
+      <label class="f wide only-anime"><span>角色喜歡的顏色或食物 <span class="req">*</span></span><input name="likeit" maxlength="80" placeholder="例如：淡紫色、草莓大福"></label>
+      <label class="f"><span>品項</span><select name="product"><option>織物香氛</option></select></label>
+      <label class="f"><span>容量</span><select name="volume"><option value="15ml">15ml</option><option value="30ml" selected>30ml</option><option value="50ml">50ml</option></select></label>
+      <div class="f wide incl"><b>訂製內容包含</b><ul><li>專屬香氣調製</li><li>使用說明小卡</li><li>基本包裝</li></ul></div>
+      <div class="f wide only-cloud" role="radiogroup" aria-labelledby="sceLbl"><span id="sceLbl">選擇香氛款式 <span class="req">*</span></span><div class="scents" id="scents"></div></div>
+      <div class="f wide not-cloud" role="radiogroup" aria-labelledby="famLbl"><span id="famLbl">喜歡的香調 <span class="req only-single">*</span><span class="hint only-anime">（選填，沒選的話我會依角色形象調香）</span></span><div class="fams" id="fam"></div></div>
+      <label class="f wide"><span>備註</span><textarea name="notes" rows="3" maxlength="900"></textarea></label>
+      <label class="hp" aria-hidden="true">網站<input name="website" tabindex="-1" autocomplete="off"></label>
+    </div>
+    <div class="total"><span>金額</span><b id="total"></b></div>
+    <p class="note">送出後我會透過你留下的聯絡方式回覆你。</p>
+    <p class="err" id="err" role="alert"></p>
+    <button class="pri" id="send" style="width:100%">送出委託</button>
+  </form>
+
+  <div class="done" id="done" hidden>
+    <h2>收到你的委託了！</h2>
+    <p id="doneMsg">我會盡快透過你留下的聯絡方式回覆你。也歡迎直接私訊 Instagram 或 LINE 官方帳號 @258tkrfz，跟我聊聊你想要的味道。</p>
+    <p class="socials"><a class="btn pri" href="https://www.instagram.com/yunjing_0714/" target="_blank" rel="noopener">打開 Instagram</a><a class="btn pri" href="https://line.me/R/ti/p/@258tkrfz" target="_blank" rel="noopener">加 LINE 官方帳號</a></p>
+    <p><button type="button" class="out" data-back>再填一張委託</button></p>
+  </div>
+</main>
+
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getFirestore,collection,addDoc,doc,getDoc} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {firebaseConfig} from './firebase-config.js';
+{
+const $=s=>document.querySelector(s);
+const PRICE={single:{15:550,30:750,50:950},anime:{15:500,30:700,50:900},cloud:{15:450,30:650,50:850}};
+const nt=n=>'NT$'+Number(n).toLocaleString('zh-TW');
+const SVC={single:{t:'單人客製化香氛',d:'依照你喜歡的香調，調一支只屬於你的香氛。'},
+  anime:{t:'動漫角色定製香氛',d:'將喜愛的角色形象與個性，轉化成專屬於你的氣味。'},
+  cloud:{t:'雲朵獨家製作香氛',d:'雲境的獨家原創香氛，由我依靈感所調製'}};
+
+const SCENTS=[
+  {n:'紫霧魔女',story:'傳說中，森林深處住著一位魔女。\n她沒有可怕的魔法，只有一瓶收藏著夜晚、花朵與月光的香水。\n當微風吹過，空氣裡瀰漫著黑莓、薰衣草與沉香木的香氣。\n遇見她的人，都會把這份香味偷偷藏進回憶裡。',notes:['黑莓','丁香','薰衣草','風信子','沉香木','白琥珀']},
+  {n:'霧面珍珠',story:'她喜歡白色的裙子，\n喜歡珍珠，也喜歡安靜的午後。\n身上總有一股淡淡的香氣，\n像雲朵、花瓣與微風交織而成。\n沒有刻意留下痕跡，\n卻總讓人想起她。',notes:['梨子','白茶','牡丹','玫瑰','羊絨','白木','白麝香']}];
+const escS=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('#scents').innerHTML=SCENTS.map(x=>`<label class="sc"><input type="radio" name="scent" value="${escS(x.n)}"><span><h3>${escS(x.n)}</h3><p class="story">${escS(x.story)}</p><div class="notes"><b>氣味｜</b>${x.notes.map(t=>`<span>${escS(t)}</span>`).join('')}</div></span></label>`).join('');
+
+/* ---------- 深色／一般模式 ---------- */
+const MOON='M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z',SUN='M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z';
+function paintTheme(){const dark=document.documentElement.dataset.theme==='dark';
+  $('#themeTxt').textContent=dark?'一般模式':'深色模式';$('#themeIco').setAttribute('d',dark?SUN:MOON);
+  $('#themeBtn').setAttribute('aria-pressed',String(dark));$('#themeColor').content=dark?'#1a1516':'#efe5e1'}
+$('#themeBtn').addEventListener('click',()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  document.documentElement.dataset.theme=t;try{localStorage.setItem('yj-theme',t)}catch(e){}paintTheme()});
+paintTheme();
+
+/* ---------- 香調 ---------- */
+const DEFAULT_CAT=[['花香調',['玫瑰']],['果香調',['水蜜桃']],['木質調',['雪松']],['茶香調',['伯爵茶']],['草本調',['薄荷葉']],['辛香調',['粉紅胡椒']],['麝香調',['白麝香']],['海洋調',['海洋植物']]];
+const escH=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function drawCat(cat){const on=new Set([...document.querySelectorAll('#fam input:checked')].map(i=>i.value));
+  $('#fam').innerHTML=cat.map(([g,items])=>`<label class="fam"><input type="radio" name="fam" value="${escH(g)}"${on.has(g)?' checked':''}><span><b>${escH(g)}</b><small>代表香材：${items.slice(0,1).map(escH).join('')}</small></span></label>`).join('')}
+drawCat(DEFAULT_CAT);
+
+/* ---------- 畫面切換：選類型 → 填單 → 完成（#single / #anime / #cloud，手機返回鍵也能用） ---------- */
+let svc=null;
+function show(){const k=location.hash.slice(1);svc=SVC[k]?k:null;
+  $('#pick').hidden=!!svc;$('#of').hidden=!svc;$('#done').hidden=true;
+  if(svc){$('#svcTitle').textContent=SVC[svc].t;$('#svcDesc').textContent=SVC[svc].d;$('#err').textContent='';
+    for(const el of document.querySelectorAll('.only-anime'))el.hidden=svc!=='anime';
+    for(const el of document.querySelectorAll('.only-single'))el.hidden=svc!=='single';
+    for(const el of document.querySelectorAll('.not-cloud'))el.hidden=svc==='cloud';
+    for(const el of document.querySelectorAll('.only-cloud'))el.hidden=svc!=='cloud';
+    $('#of [name=notes]').maxLength=svc==='anime'?300:900;
+    for(const o of $('#of [name=volume]').options){const ml=parseInt(o.value);o.textContent=`${ml}ml｜${nt(PRICE[svc][ml])}`}
+    paintTotal();}}
+function paintTotal(){if(!svc)return;$('#total').textContent=nt(PRICE[svc][parseInt($('#of [name=volume]').value)])}
+$('#of [name=volume]').addEventListener('change',paintTotal);
+addEventListener('hashchange',()=>{show();scrollTo({top:document.querySelector('main').offsetTop-8,behavior:'smooth'})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-svc],[data-back]');if(!b)return;
+  if(b.dataset.svc)location.hash=b.dataset.svc;else{const send=$('#send');send.disabled=false;send.textContent='送出委託';
+    if(!$('#done').hidden)$('#of').reset();history.pushState('',document.title,location.pathname);show()}});
+show();
+
+/* ---------- Firebase ---------- */
+const pad=n=>String(n).padStart(2,'0');const d=new Date();const today=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const READY=firebaseConfig&&firebaseConfig.apiKey&&!/YOUR|貼上/.test(firebaseConfig.apiKey);
+const db=READY?getFirestore(initializeApp(firebaseConfig)):null;
+if(db)getDoc(doc(db,'settings','main')).then(snap=>{if(!snap.exists())return;const s=snap.data();
+  if(s.contact&&!/複製/.test(s.contact))$('#doneMsg').textContent=s.contact;
+  try{const c=JSON.parse(s.catalog||'null');if(Array.isArray(c)&&c.length)drawCat(c)}catch(e){}}).catch(()=>{});
+
+$('#of').addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(e.target),g=k=>(fd.get(k)||'').toString().trim();
+  const err=m=>{$('#err').textContent=m};err('');
+  if(!g('customer')||!g('contact'))return err('請填寫稱呼與聯絡帳號');
+  if(svc==='anime'&&(!g('work')||!g('chara')))return err('請填寫作品名稱與角色名稱');
+  if(svc==='anime'&&!g('pic'))return err('請附上角色圖片連結，或填「私訊提供」');
+  if(svc==='anime'&&(!g('persona')||!g('likeit')))return err('請填寫角色個性或形象，以及喜歡的顏色或食物');
+  if(svc==='cloud'&&!fd.get('scent')){$('#scents').scrollIntoView({behavior:'smooth',block:'center'});return err('請選擇一款香氛')}
+  if(svc==='single'&&!fd.get('fam')){$('#fam').scrollIntoView({behavior:'smooth',block:'center'});return err('請選擇一種喜歡的香調')}
+  if(g('website'))return showDone();
+  if(!db)return err('委託單暫時無法送出，請直接私訊 Instagram @yunjing_0714 或 LINE @258tkrfz');
+  const extra=svc==='anime'?`作品：${g('work')}｜角色：${g('chara')}\n角色圖片：${g('pic')}\n個性／形象：${g('persona')}\n喜歡的顏色或食物：${g('likeit')}`
+    :svc==='cloud'?`款式：${g('scent')}`:'';
+  const order={customer:g('customer'),channel:g('channel'),contact:g('contact'),product:g('product'),
+    volume:String(parseInt(g('volume'))||''),kind:SVC[svc].t,likes:svc==='cloud'?'':g('fam'),
+    notes:[extra,g('notes')].filter(Boolean).join('\n').slice(0,1100),
+    status:'詢問中',source:'web',created:today,stamp:new Date().toISOString()};
+  const b=$('#send');b.disabled=true;b.textContent='送出中…';
+  try{await addDoc(collection(db,'orders'),order);showDone()}
+  catch(x){err('送出失敗，請稍後再試，或直接私訊 Instagram @yunjing_0714 或 LINE @258tkrfz');b.disabled=false;b.textContent='送出委託'}});
+function showDone(){$('#of').hidden=true;$('#done').hidden=false;$('#done').scrollIntoView({behavior:'smooth',block:'start'})}
+}
+</script>
+<link rel="stylesheet" href="tech.css">
+</body>
+</html>

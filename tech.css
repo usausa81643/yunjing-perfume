@@ -1,0 +1,109 @@
+/* 雲境香氛研究室：科技感外觀（疊加在原本樣式之上，不改版面與功能）
+   概念：調香實驗室的儀器面板——方格紙底、細線框、角落刻度、儀表式數字、柔和光暈 */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --acc:var(--rose,var(--plum2));
+  --grid:color-mix(in srgb,var(--acc) 7%,transparent);
+  --grid2:color-mix(in srgb,var(--acc) 12%,transparent);
+  --glow:color-mix(in srgb,var(--acc) 28%,transparent);
+  --hair:color-mix(in srgb,var(--acc) 22%,var(--line));
+  --mono:"JetBrains Mono","Noto Sans TC",ui-monospace,monospace;
+}
+
+/* 方格紙背景：細格 24px、粗格 120px */
+body{
+  background-image:
+    linear-gradient(var(--grid2) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid2) 1px,transparent 1px),
+    linear-gradient(var(--grid) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:120px 120px,120px 120px,24px 24px,24px 24px;
+  background-attachment:fixed;
+}
+
+/* 數字用等寬字，像儀表讀數 */
+td.n,th.n,.sum b,.total b,.from,.calc td.n,.pill,#total,.buylog b,.day .d,.bar+.meta,.fc .meta,.irow input{
+  font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em
+}
+.sum b,.total b{font-weight:600}
+
+/* 輸入框：聚焦時柔光 */
+input,select,textarea{transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 16%,transparent);outline:none}
+
+/* 主要按鈕：微漸層＋光暈 */
+.pri{background-image:linear-gradient(135deg,color-mix(in srgb,var(--acc) 100%,#fff 0%),color-mix(in srgb,var(--acc) 78%,#6b3b6e));
+  box-shadow:0 6px 18px -8px var(--glow),inset 0 1px 0 rgb(255 255 255/.25);transition:box-shadow .2s,transform .2s}
+.pri:hover{box-shadow:0 8px 24px -6px var(--glow),inset 0 1px 0 rgb(255 255 255/.3);transform:translateY(-1px)}
+
+/* 卡片：細線框＋角落刻度＋淡光 */
+.card,.fc,.oc,.sv,.fam,.sc,.incl,.buybox,.gbox,.done,.col,table{
+  border-color:var(--hair)!important;
+  box-shadow:0 1px 0 rgb(255 255 255/.5) inset,0 14px 30px -24px var(--glow)
+}
+.card,.oc,.sv,.sc,.gbox{
+  background-image:
+    linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc)),
+    linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc));
+  background-size:12px 1.5px,1.5px 12px,12px 1.5px,1.5px 12px;
+  background-position:top left,top left,bottom right,bottom right;
+  background-repeat:no-repeat
+}
+.sv:hover,.oc:hover,.fam:hover,.sc:hover{border-color:color-mix(in srgb,var(--acc) 55%,var(--line))!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--acc) 20%,transparent),0 18px 36px -22px var(--glow)}
+
+/* 熟成進度條：漸層＋光 */
+.bar{background:color-mix(in srgb,var(--acc) 10%,var(--mist));height:5px}
+.bar i{background:linear-gradient(90deg,color-mix(in srgb,var(--gold,#b0700f) 70%,var(--acc)),var(--gold,#b0700f));box-shadow:0 0 8px color-mix(in srgb,var(--gold,#b0700f) 60%,transparent)}
+
+/* 狀態燈 */
+.pill{display:inline-flex;align-items:center;gap:6px}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:#5bbf8a;box-shadow:0 0 6px #5bbf8a}
+.pill.warn::before{background:#f0b45a;box-shadow:0 0 6px #f0b45a}
+@media (prefers-reduced-motion:no-preference){.pill:not(.warn)::before{animation:yjpulse 2.4s ease-in-out infinite}}
+@keyframes yjpulse{50%{opacity:.35}}
+
+/* ---------- 工作室 ---------- */
+@media(min-width:700px){
+  .top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--plum) 80%,transparent)!important;backdrop-filter:blur(12px) saturate(1.2);-webkit-backdrop-filter:blur(12px) saturate(1.2)}
+}
+.top{border-bottom:1px solid var(--hair)}
+.top::after{content:"";display:block;height:1px;background:linear-gradient(90deg,transparent,var(--acc),transparent);opacity:.55}
+nav a[aria-current=page]{box-shadow:inset 0 2px 0 var(--acc)}
+.head h1{position:relative;padding-bottom:6px}
+.head h1::after{content:"";position:absolute;left:0;bottom:0;width:44px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--acc),transparent)}
+.col{background-color:color-mix(in srgb,var(--mist) 85%,transparent);backdrop-filter:blur(2px)}
+.col h3{letter-spacing:.04em}
+.fc{border-top-width:3px}
+th{letter-spacing:.06em}
+.tag{border:1px solid color-mix(in srgb,var(--acc) 18%,transparent)}
+.day{border-color:var(--hair)}
+.day.today{box-shadow:0 0 0 1px var(--gold,#b0700f),0 0 14px -4px var(--gold,#b0700f)}
+dialog{border:1px solid var(--hair)!important;box-shadow:0 30px 80px -30px var(--glow)}
+.shape{filter:drop-shadow(0 4px 10px color-mix(in srgb,var(--acc) 25%,transparent))}
+
+/* ---------- 客人填單頁 ---------- */
+.hero{
+  background-image:
+    radial-gradient(ellipse 60% 70% at 50% 42%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 70%),
+    linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:auto,24px 24px,24px 24px;position:relative;overflow:hidden
+}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--acc),transparent)}
+@media (prefers-reduced-motion:no-preference){
+  .hero::after{background-size:200% 100%;background-image:linear-gradient(90deg,transparent 0%,var(--acc) 50%,transparent 100%);animation:yjscan 6s linear infinite}
+}
+@keyframes yjscan{from{background-position:200% 0}to{background-position:-200% 0}}
+.logo{filter:drop-shadow(0 6px 20px color-mix(in srgb,var(--acc) 22%,transparent))}
+.sv .ic{box-shadow:0 0 0 1px color-mix(in srgb,var(--acc) 35%,transparent),0 0 0 6px color-mix(in srgb,var(--acc) 6%,transparent),0 0 18px -2px var(--glow)}
+.sv .go{transition:transform .2s}.sv:hover .go{transform:translateX(3px)}
+.from{font-size:13px;letter-spacing:.02em}
+.total{border-top:1px dashed var(--hair)}
+.theme{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.fam:has(input:checked),.sc:has(input:checked){box-shadow:0 0 0 1px var(--acc),0 0 22px -8px var(--glow)}
+.sc .notes span{font-family:var(--mono);font-size:12px}
+
+/* 深色模式：夜間實驗室 */
+:root[data-theme=dark]{--grid:color-mix(in srgb,var(--acc) 6%,transparent);--grid2:color-mix(in srgb,var(--acc) 10%,transparent);--glow:color-mix(in srgb,var(--acc) 40%,transparent)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--glow:color-mix(in srgb,var(--acc) 40%,transparent)}}
+:root[data-theme=dark] .card,:root[data-theme=dark] .sv,:root[data-theme=dark] .fam,:root[data-theme=dark] .sc{box-shadow:0 0 0 1px rgb(255 255 255/.02) inset,0 16px 40px -24px var(--glow)}
