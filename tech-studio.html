@@ -237,6 +237,7 @@ import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase
 import {getAuth,onAuthStateChanged,signInWithPopup,signInWithRedirect,GoogleAuthProvider,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import {firebaseConfig} from './firebase-config.js';
+import {protect} from './app-check.js';
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -272,7 +273,7 @@ const mat=id=>S.materials.find(m=>m.id===id);
 /* ---------- 儲存：Firebase（Google 登入＋Firestore 雲端同步） ---------- */
 const READY=firebaseConfig&&firebaseConfig.apiKey&&!/YOUR|貼上/.test(firebaseConfig.apiKey);
 let app,auth,fs,unsubs=[];
-if(READY){app=initializeApp(firebaseConfig);auth=getAuth(app);
+if(READY){app=protect(initializeApp(firebaseConfig));auth=getAuth(app);
   try{fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){fs=getFirestore(app)}}
 async function put(c,o){o.updated=Date.now();const i=S[c].findIndex(x=>x.id===o.id);if(i>=0)S[c][i]=o;else S[c].push(o);render();
   try{const {id,...rest}=o;await setDoc(doc(fs,c,id),JSON.parse(JSON.stringify(rest)))}catch(e){toast('儲存失敗：'+(e.code||e.message||''))}}

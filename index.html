@@ -144,6 +144,7 @@ main{max-width:680px;margin:0 auto;padding:28px max(4vw,16px) calc(56px + env(sa
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getFirestore,collection,addDoc,doc,getDoc} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import {firebaseConfig} from './firebase-config.js';
+import {protect} from './app-check.js';
 {
 const $=s=>document.querySelector(s);
 const PRICE={single:{15:550,30:750,50:950},anime:{15:500,30:700,50:900},cloud:{15:450,30:650,50:850}};
@@ -197,7 +198,7 @@ show();
 /* ---------- Firebase ---------- */
 const pad=n=>String(n).padStart(2,'0');const d=new Date();const today=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const READY=firebaseConfig&&firebaseConfig.apiKey&&!/YOUR|貼上/.test(firebaseConfig.apiKey);
-const db=READY?getFirestore(initializeApp(firebaseConfig)):null;
+const db=READY?getFirestore(protect(initializeApp(firebaseConfig))):null;
 if(db)getDoc(doc(db,'settings','main')).then(snap=>{if(!snap.exists())return;const s=snap.data();
   if(s.contact&&!/複製/.test(s.contact))$('#doneMsg').textContent=s.contact;
   try{const c=JSON.parse(s.catalog||'null');if(Array.isArray(c)&&c.length)drawCat(c)}catch(e){}}).catch(()=>{});
