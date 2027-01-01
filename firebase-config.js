@@ -8,3 +8,7 @@ export const firebaseConfig = {
   messagingSenderId: "476475377869",
   appId: "1:476475377869:web:67f065c887769682bbc184"
 };
+
+// 防灌單用的 reCAPTCHA Enterprise「網站金鑰」（公開的，不是密碼；請不要貼「密鑰 secret」）。
+// 留空＝不啟用。設定步驟見 README 的「防灌單」。
+export const appCheckKey = "";
